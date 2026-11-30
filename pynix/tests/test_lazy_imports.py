@@ -5,11 +5,11 @@ objects), so no other test runs pynix the way a user does. An import that
 works eagerly and fails lazily was invisible to all of them: ``pynix search``
 failed on rapidfuzz in every release build, and every suite stayed green.
 
-A fresh interpreter imports pynix, which installs deferimport with pynix's own
-policy, imports every pynix module, then resolves every lazy proxy in
-``sys.modules`` until none is left. Under eager imports a failing module-scope
-import fails the import itself, so a proxy that fails here is a failure only
-the lazy mode has.
+A fresh interpreter starts pynix as the program does (`_pynix_main`), which
+installs deferimport with pynix's own policy, imports every pynix module, then
+resolves every lazy proxy in ``sys.modules`` until none is left. Under eager
+imports a failing module-scope import fails the import itself, so a proxy that
+fails here is a failure only the lazy mode has.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ _PROBE = """
 import importlib, json, pkgutil, sys, types
 
 import deferimport
+import _pynix_main
 import pynix
 from deferimport.proxy import LazyProxy
 
@@ -81,3 +82,18 @@ async def test_every_lazy_import_pynix_reaches_resolves() -> None:
     assert not failing, "these imports fail only under deferimport:\n" + "\n".join(
         f"  {name}: {error}" for name, error in sorted(failing.items())
     )
+
+
+async def test_a_library_import_of_pynix_leaves_imports_eager() -> None:
+    """A program that imports a pynix module keeps its own import semantics.
+
+    solid-kubernetes' CLI imports `pynix.fod`. With the install in
+    `pynix/__init__.py`, OpenTelemetry's protobuf modules then went lazy, and
+    a `_pb2` module that imports another only to register it failed
+    (nixidae/nixidae#1714).
+    """
+    probe = "import deferimport, pynix.fod, pynix.bom; print(deferimport.installed() is None)"
+    env = {key: value for key, value in os.environ.items() if key not in ("BEARTYPING", "DEFERIMPORT")}
+    result = await anyio.run_process([sys.executable, "-c", probe], env=env, check=False)
+    assert result.returncode == 0, result.stderr.decode()
+    assert result.stdout.decode().strip() == "True"

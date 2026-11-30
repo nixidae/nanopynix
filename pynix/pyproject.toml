@@ -32,7 +32,7 @@ dependencies = [
 ]
 
 [project.scripts]
-pynix = "pynix:main"
+pynix = "_pynix_main:main"
 
 [project.optional-dependencies]
 # `cyclonedx-python-lib` and `spdx-tools` validate what `pynix sbom` writes.
@@ -60,4 +60,4 @@ test = [
 docs = ["sphinx", "myst-parser", "furo"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pynix"]
+packages = ["src/pynix", "src/_pynix_main"]
