@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from cyclonedx.schema import SchemaVersion
 from cyclonedx.validation.json import JsonStrictValidator
+from huggorm import AsyncStore
 from huggorm.testing.environment import LINUX_CHROOT_BUILD, NixTestEnvironment, with_nixpkgs
 
 from pynix import _util
@@ -17,6 +18,7 @@ from pynix._impl._sbom_model import parse_walk
 from pynix._nix_helpers import helper
 from pynix.bom import (
     Origin,
+    _recorded_sibling,  # noqa: PLC2701 -- the lookup alone, with a store that names no deriver
     build_bom,
     closure_bom,
     context_derivations,
@@ -159,6 +161,30 @@ async def test_an_output_takes_the_value_recorded_for_its_sibling(
     assert split.path not in recorded
     assert split.origin == Origin.VALUE
     assert [entry.spdx_id for entry in split.licenses] == ["MIT"]
+
+
+@LINUX_CHROOT_BUILD
+async def test_a_sibling_is_found_through_the_evaluations_own_derivation(
+    shared_nix_environment: NixTestEnvironment, tmp_path: Path, nixpkgs_path: str
+) -> None:
+    """The store that holds `split` names no deriver the evaluation wrote; the evaluation's `.drv` answers."""
+    path = tmp_path / "split.nix"
+    path.write_text(with_nixpkgs(_SPLIT, nixpkgs_path), encoding="utf-8")
+    async with _util.huggorm_build_session(shared_nix_environment.store_uri) as opened:
+        _session, _store, eval_store, state = opened
+        await state.set_record_derivations(True)
+        coerced = await state.eval_expr(f'"${{(import {path}).split.dev}}"')
+        await state.force(coerced)
+        dev = await coerced.realise_string()
+        named = await state.eval_expr(f"(import {path}).split.outPath")
+        await state.force(named)
+        out = await named.string_value()
+        recorded = set(await state.recorded_out_paths())
+
+        found = await _recorded_sibling(AsyncStore("dummy://"), eval_store, out, recorded)
+
+    assert out not in recorded
+    assert found == dev
 
 
 @LINUX_CHROOT_BUILD

@@ -16,6 +16,7 @@ in :attr:`Record.origin`.
 
 from __future__ import annotations
 
+import contextlib
 import importlib.metadata
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -25,7 +26,15 @@ from typing import Final, Protocol
 
 import anyio
 from anyio import Path as AnyioPath
-from huggorm import AsyncDerivation, AsyncEvalState, AsyncStore, AsyncValue, DerivationOutputCAFixed, FileType
+from huggorm import (
+    AsyncDerivation,
+    AsyncEvalState,
+    AsyncStore,
+    AsyncValue,
+    DerivationOutputCAFixed,
+    FileType,
+    StorePath,
+)
 from huggorm.errors import InvalidPath, NixError
 
 from pynix._evaluate import JsonValue
@@ -495,15 +504,28 @@ async def _recorded_sibling(store: AsyncStore, drv_store: AsyncStore, path: str,
     the state recorded `openssl-dev` while the runtime closure holds
     `openssl`: one value, another path. Without this, 644 of the 669 Nix
     packages with no license in sg1's SBOM had none (2026-11-26).
+
+    *store*'s deriver may be missing from *drv_store*: two `.drv` files
+    whose fixed-output inputs differ only in a URL give the same output
+    path, so a remote store can name another one than this evaluation
+    wrote. *drv_store*'s own derivations of *path* then answer. In sg1's
+    SBOM, 171 packages had no license for this (2026-12-04).
     """
-    try:
-        deriver = (await store.query_path_info(await store.parse_store_path(path))).deriver()
-        if deriver is None:
-            return None
-        outputs = await _output_paths(await drv_store.read_derivation(deriver))
-    except NixError:
-        return None
-    return next((output for output in sorted(outputs) if output in recorded), None)
+    derivers: list[StorePath] = []
+    # A path the store lost, or one it never held: no deriver from it.
+    with contextlib.suppress(NixError):
+        if (deriver := (await store.query_path_info(await store.parse_store_path(path))).deriver()) is not None:
+            derivers.append(deriver)
+    with contextlib.suppress(NixError):
+        derivers.extend(await drv_store.query_valid_derivers(await drv_store.parse_store_path(path)))
+    for deriver in derivers:
+        try:
+            outputs = await _output_paths(await drv_store.read_derivation(deriver))
+        except NixError:
+            continue
+        if (found := next((output for output in sorted(outputs) if output in recorded), None)) is not None:
+            return found
+    return None
 
 
 async def recorded_records(
