@@ -358,6 +358,18 @@ def test_a_scan_finds_each_installed_gem_and_no_other_gemspec(tmp_path: Path) ->
     assert found["pkg:gem/json@2.9.1"].properties == ()
 
 
+def test_a_gem_bundler_took_from_git_is_found_by_its_checkouts_spec(tmp_path: Path) -> None:
+    store_path = "/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ruby3.4-raindrops-d2ef03efc235"
+    checkout = tmp_path / "lib" / "ruby" / "gems" / "3.4.0" / "bundler" / "gems" / "raindrops-d2ef03efc235"
+    checkout.mkdir(parents=True)
+    (checkout / "raindrops.gemspec").write_text(_gemspec("raindrops", "0.20.1", 's.licenses = ["LGPL-2.1+".freeze]'))
+
+    (raindrops,) = scan(tmp_path, store_path)
+
+    assert raindrops.purl == "pkg:gem/raindrops@0.20.1"
+    assert raindrops.licenses == DeclaredLicenses(expression="LGPL-2.1+")
+
+
 @pytest.mark.parametrize(
     ("line", "declared"),
     [

@@ -68,7 +68,7 @@ class _Elf(Protocol):
 
 
 #: Bumped when a scan of the same files finds more: a cache keyed by it reads every path again.
-SCANNER: Final = "3"
+SCANNER: Final = "4"
 #: A free-text license longer than this is the license's text, not its name.
 _LICENSE_NAME_LIMIT: Final = 100
 #: Trove classifiers that group licenses and name none.
@@ -570,11 +570,20 @@ def _is_python_metadata(path: PurePosixPath) -> bool:
 
 
 def _is_gemspec(path: PurePosixPath) -> bool:
-    """Whether *path* is the spec of an installed gem: ``specifications/`` or, for Ruby's default gems, ``specifications/default/``."""
+    """Whether *path* is the spec of an installed gem.
+
+    RubyGems writes ``specifications/``, and ``specifications/default/`` for
+    Ruby's default gems. A gem Bundler takes from Git has no entry there:
+    its spec is ``bundler/gems/<name>-<revision>/<name>.gemspec``.
+    """
     if path.suffix != ".gemspec":
         return False
     parent = path.parent
-    return parent.name == "specifications" or (parent.name == "default" and parent.parent.name == "specifications")
+    return (
+        parent.name == "specifications"
+        or (parent.name == "default" and parent.parent.name == "specifications")
+        or (parent.parent.name == "gems" and parent.parent.parent.name == "bundler")
+    )
 
 
 def _regular_files(root: Path) -> Iterator[tuple[Path, int]]:
