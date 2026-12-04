@@ -59,8 +59,8 @@ def package(record: Record) -> dict[str, JsonValue]:
         "versionInfo": record.version or "",
         "downloadLocation": _download_location(record),
         "filesAnalyzed": False,
-        "licenseConcluded": _NOASSERTION,
-        "licenseDeclared": _declared_license(record),
+        "licenseConcluded": _declared_license(record) if record.license_concluded_from else _NOASSERTION,
+        "licenseDeclared": _NOASSERTION if record.license_concluded_from else _declared_license(record),
         "copyrightText": _NOASSERTION,
     }
     if record.homepages:

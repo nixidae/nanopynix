@@ -64,6 +64,10 @@ from pynix._impl._sbom_model import (
     serial_uuid,
     with_embedded,
 )
+from pynix._impl._sbom_source_license import (
+    baked_detector as baked_detector,
+    with_source_licenses as _with_source_licenses,
+)
 from pynix._impl._sbom_store_scan import (
     AccessorTree,
     Scanner as Scanner,
@@ -603,6 +607,18 @@ def _serial(bom: Bom, kind: str) -> str:
 def with_cpe_dictionary(bom: Bom, dictionary: CpeDictionary) -> Bom:
     """*bom*, where each package that states no CPE lists the one *dictionary* suggests, as evidence."""
     return replace(bom, inventory=with_generated_cpes(bom.inventory, dictionary))
+
+
+async def with_source_licenses(bom: Bom, *, state: AsyncEvalState, store: AsyncStore, detector: str) -> Bom:
+    """*bom*, where each package that names no license takes the one its source repository's license files name.
+
+    The source is the repository and revision the package's fetch names, fetched
+    with ``builtins.fetchTree``: *state* must be impure, and *store* is its
+    store. *detector* is askalono (:func:`baked_detector`). Such a license is
+    concluded, not declared.
+    """
+    listed = await _with_source_licenses(bom.inventory, state=state, store=store, detector=detector)
+    return replace(bom, inventory=listed)
 
 
 def cyclonedx(bom: Bom) -> dict[str, JsonValue]:

@@ -42,8 +42,15 @@ def _license(entry: License, acknowledged: dict[str, JsonValue]) -> JsonValue:
 
 
 def _licenses(record: Record) -> list[JsonValue]:
-    # A license from the package's own metadata, not nixpkgs' `meta`, says so.
-    acknowledged: dict[str, JsonValue] = {"acknowledgement": "declared"} if record.license_declared_by else {}
+    # A license from the package's own metadata, not nixpkgs' `meta`, says so, and one read from
+    # the source's license files is a conclusion.
+    acknowledged: dict[str, JsonValue] = (
+        {"acknowledgement": "concluded"}
+        if record.license_concluded_from
+        else {"acknowledgement": "declared"}
+        if record.license_declared_by
+        else {}
+    )
     if record.license_expression:
         # CycloneDX allows one expression, alone in the list.
         return [{"expression": record.license_expression, **acknowledged}]
@@ -211,6 +218,8 @@ def _properties(record: Record) -> list[JsonValue]:
         pairs.append(("nix:mainProgram", record.main_program))
     if record.license_declared_by:
         pairs.append(("nix:licenseDeclaredBy", record.license_declared_by))
+    if record.license_concluded_from:
+        pairs.append(("nix:licenseConcludedFrom", record.license_concluded_from))
     if record.long_description:
         pairs.append(("nix:longDescription", record.long_description))
     flags = {"nix:unfree": record.unfree, "nix:insecure": record.insecure, "nix:broken": record.broken}

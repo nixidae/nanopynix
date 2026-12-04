@@ -95,6 +95,9 @@ class Record:
     license_expression: str | None = None
     #: The package URL whose own metadata declared the license, when ``meta`` named none (:func:`with_embedded`).
     license_declared_by: str | None = None
+    #: ``<repository>@<revision>`` whose license files gave the license, when nothing declared one
+    #: (:func:`pynix._impl._sbom_source_license.with_source_licenses`): a conclusion, not a declaration.
+    license_concluded_from: str | None = None
     homepages: tuple[str, ...] = ()
     changelogs: tuple[str, ...] = ()
     download_page: str | None = None

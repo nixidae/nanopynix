@@ -6,6 +6,7 @@
 # one is present in the other and they cannot drift.
 {
   lib,
+  askalono,
   callPackage,
   writeText,
   ps,
@@ -133,8 +134,9 @@ let
 
   sbomScanner = callPackage ./sbom-scanner { inherit python; };
 
-  # Where the built pynix finds its scanner: `pynix._impl._sbom_store_scan`.
-  # Only the built form: an editable pynix runs without a scanner.
+  # Where the built pynix finds its scanner (`pynix._impl._sbom_store_scan`)
+  # and its license detector (`pynix._impl._sbom_source_license`). Only the
+  # built form: an editable pynix runs without either.
   withScanner =
     drv:
     drv.overrideAttrs (old: {
@@ -148,6 +150,9 @@ let
             }
           )
         } $out/${python.sitePackages}/pynix/_impl/sbom_scanner.json
+        cp ${
+          writeText "license_detector.json" (builtins.toJSON { program = lib.getExe askalono; })
+        } $out/${python.sitePackages}/pynix/_impl/license_detector.json
       '';
     });
 in
