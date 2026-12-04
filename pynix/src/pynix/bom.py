@@ -55,6 +55,12 @@ from pynix._impl._sbom_model import (
     serial_uuid,
     with_embedded,
 )
+from pynix._impl._sbom_store_scan import (
+    AccessorTree,
+    Scanner as Scanner,
+    StoreScans as StoreScans,
+    baked_scanner as baked_scanner,
+)
 from pynix._impl.env import output_paths
 from pynix._nix_helpers import helper
 from pynix._store_layout import StoreLayout
@@ -143,7 +149,7 @@ async def _scan(
             return None
         if accessor is None:
             return None
-        return await anyio.to_thread.run_sync(_sbom_embedded.scan_tree, _sbom_embedded.AccessorTree(accessor, path))
+        return await anyio.to_thread.run_sync(_sbom_embedded.scan_tree, AccessorTree(accessor, path))
 
 
 async def embedded_packages(

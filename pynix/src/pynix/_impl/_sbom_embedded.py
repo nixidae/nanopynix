@@ -39,7 +39,6 @@ from urllib.parse import quote
 
 from elftools.common.exceptions import ELFError
 from elftools.elf.elffile import ELFFile
-from huggorm import FileType, SourceAccessor
 
 _ELF_MAGIC = b"\x7fELF"
 _GO_MAGIC = b"\xff Go buildinf:"
@@ -545,38 +544,6 @@ class DiskTree:
 
     def open(self, path: PurePosixPath) -> io.BufferedIOBase:
         return self._on_disk(path).open("rb")
-
-
-@dataclass(frozen=True, slots=True)
-class AccessorTree:
-    """A store path read through its store's accessor: on a remote store,
-    the path's NAR, fetched once and held in memory."""
-
-    accessor: SourceAccessor
-    store_path: str
-
-    def _inside(self, path: PurePosixPath) -> str:
-        relative = path.relative_to(self.store_path)
-        return "/" + relative.as_posix() if relative.parts else "/"
-
-    def regular_files(self) -> Iterator[tuple[PurePosixPath, bool]]:
-        pending = [""]
-        while pending:
-            relative = pending.pop()
-            current = "/" + relative
-            entry = self.accessor.lstat(current)
-            if entry.type() == FileType.REGULAR:
-                yield PurePosixPath(self.store_path, relative), entry.is_executable()
-            elif entry.type() == FileType.DIRECTORY:
-                pending.extend(
-                    f"{relative}/{name}".lstrip("/") for name in sorted(self.accessor.read_directory(current))
-                )
-
-    def read(self, path: PurePosixPath) -> bytes:
-        return self.accessor.read_file(self._inside(path))
-
-    def open(self, path: PurePosixPath) -> io.BufferedIOBase:
-        return io.BytesIO(self.read(path))
 
 
 def _is_composer_manifest(path: PurePosixPath) -> bool:

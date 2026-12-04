@@ -6,6 +6,8 @@
 # one is present in the other and they cannot drift.
 {
   lib,
+  callPackage,
+  writeText,
   ps,
   python,
   root,
@@ -128,8 +130,30 @@ let
   # Where a project's source is, relative to the repository. The attribute
   # name, unless the project said otherwise.
   dirOf = name: opts: opts.dir or name;
+
+  sbomScanner = callPackage ./sbom-scanner { inherit python; };
+
+  # Where the built pynix finds its scanner: `pynix._impl._sbom_store_scan`.
+  # Only the built form: an editable pynix runs without a scanner.
+  withScanner =
+    drv:
+    drv.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        cp ${
+          writeText "sbom_scanner.json" (
+            builtins.toJSON {
+              root = sbomScanner;
+              program = "${sbomScanner}/${sbomScanner.program}";
+              inherit (python.stdenv.hostPlatform) system;
+            }
+          )
+        } $out/${python.sitePackages}/pynix/_impl/sbom_scanner.json
+      '';
+    });
 in
 {
+  inherit sbomScanner;
+
   # The project directories, for `nixpkgsRootsFor`. Derived from `projects`
   # rather than written out again, so adding a project is one edit.
   projectRoots = lib.mapAttrsToList (name: opts: root + "/${dirOf name opts}") projects;
@@ -139,11 +163,13 @@ in
     pySelf: _pyPrev:
     lib.mapAttrs (
       name: opts:
-      pySelf.callPackage (ps.mkProject {
-        projectRoot = projectSource (dirOf name opts);
-        inherit python;
-        extra = extraFor.${name} pySelf;
-      }) { }
+      (if name == "pynix" then withScanner else lib.id) (
+        pySelf.callPackage (ps.mkProject {
+          projectRoot = projectSource (dirOf name opts);
+          inherit python;
+          extra = extraFor.${name} pySelf;
+        }) { }
+      )
     ) projects;
 
   /*
