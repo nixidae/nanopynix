@@ -4,8 +4,10 @@ An adapter turns a record into a ``builtins.fetchTree`` input from what the
 record already holds: a GitHub release download names the repository and
 the tag, a GitHub archive names the repository and the revision, a git
 fetch names both. The fetch is unlocked, so it needs an impure evaluation
-state, and the tree lands in that state's store. askalono then matches each
-license file at the tree's root against the SPDX license texts.
+state, and the tree lands in that state's store. The license files at the
+tree's root are read through that store's accessor, since the store may be
+remote (Torg's worker evaluates in pynixd and holds no store). askalono then
+matches each one against the SPDX license texts.
 
 What this finds is a conclusion from the source, not a declaration by the
 package: a record says so in :attr:`Record.license_concluded_from`.
@@ -18,7 +20,8 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterable, Sequence
+import tempfile
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from importlib import resources
 from pathlib import Path
@@ -26,11 +29,10 @@ from typing import Final, Protocol, cast
 
 import anyio
 import structlog
-from huggorm import AsyncEvalState, AsyncStore
-from huggorm.errors import NixError
+from huggorm import AsyncEvalState, AsyncStore, FileType, SourceAccessor
+from huggorm.errors import InvalidPath, NixError
 
 from pynix._impl._sbom_model import Inventory, License, Record
-from pynix._store_layout import StoreLayout
 
 log = structlog.get_logger(__name__)
 
@@ -154,17 +156,34 @@ async def _identify(detector: str, path: Path) -> tuple[str, float] | None:
     return str(license_["name"]), float(cast("float", found["score"]))
 
 
-async def detect(detector: str, tree: str) -> tuple[str, ...]:
-    """The licenses of the license files at the root of *tree*."""
-    root = anyio.Path(tree)
+def _root_license_files(accessor: SourceAccessor) -> dict[str, bytes]:
+    return {
+        name: accessor.read_file(f"/{name}")
+        for name in sorted(accessor.read_directory("/"))
+        if _LICENSE_FILE.match(name) and accessor.lstat(f"/{name}").type() == FileType.REGULAR
+    }
+
+
+async def license_files(store: AsyncStore, tree: str) -> dict[str, bytes]:
+    """The license files at the root of the store path *tree*, by name; empty when *store* lacks it."""
+    try:
+        accessor = await store.get_fs_accessor(await store.parse_store_path(tree))
+    except InvalidPath:
+        return {}
+    if accessor is None:
+        return {}
+    return await anyio.to_thread.run_sync(_root_license_files, accessor)
+
+
+async def detect(detector: str, files: Mapping[str, bytes]) -> tuple[str, ...]:
+    """The licenses askalono identifies in *files*, license file texts by name."""
     identified: list[tuple[str, float]] = []
-    async for entry in root.iterdir():
-        if (
-            _LICENSE_FILE.match(entry.name)
-            and await entry.is_file()
-            and (found := await _identify(detector, Path(str(entry)))) is not None
-        ):
-            identified.append(found)
+    with tempfile.TemporaryDirectory(prefix="pynix-license-") as directory:
+        for name, text in files.items():
+            path = anyio.Path(directory, name)
+            await path.write_bytes(text)
+            if (found := await _identify(detector, Path(str(path)))) is not None:
+                identified.append(found)
     return concluded(identified)
 
 
@@ -179,14 +198,13 @@ async def with_source_licenses(  # noqa: PLR0913 -- keyword-only after the inven
     """*inventory*, with a license read from its source for each component whose ``meta`` names none.
 
     *state* must allow an unlocked ``fetchTree``: an impure state. *store* is
-    its store, which the fetch writes to: its directory on this host is read.
+    its store, which the fetch writes to and the license files are read from.
     """
     wanted = {r.path: f for r in inventory.components if wants_license(r) and (f := fetch_of(r, adapters))}
-    to_disk = (await StoreLayout.of(store)).to_disk
     found: dict[Fetch, tuple[str, ...]] = {}
     for fetch in sorted(set(wanted.values()), key=lambda f: f.where):
         if (tree := await _fetch(state, fetch)) is not None:
-            found[fetch] = await detect(detector, to_disk(tree))
+            found[fetch] = await detect(detector, await license_files(store, tree))
 
     def concluded_record(record: Record) -> Record:
         fetch = wanted.get(record.path)

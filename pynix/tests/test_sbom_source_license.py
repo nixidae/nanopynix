@@ -102,8 +102,9 @@ def _tree(root: Path) -> Path:
     return root
 
 
-async def test_only_the_license_files_at_the_root_count(tmp_path: Path) -> None:
-    assert await detect(_detector(tmp_path), str(_tree(tmp_path / "tree"))) == ("MPL-2.0",)
+async def test_a_file_askalono_cannot_name_counts_for_nothing(tmp_path: Path) -> None:
+    files = {"LICENSE": b"SPDX:MPL-2.0\n", "COPYING": b"no license text\n"}
+    assert await detect(_detector(tmp_path), files) == ("MPL-2.0",)
 
 
 class _Local:
@@ -132,6 +133,9 @@ async def test_a_record_with_no_license_takes_its_sources_as_a_conclusion(
         )
 
     by_name = {r.name: r for r in found.components}
+    # Only the root's LICENSE counts: not README.md, not vendor/LICENSE. The
+    # chroot store keeps the tree outside /nix/store, so this reads it through
+    # the store, as a remote store is read.
     assert by_name["provider"].licenses == (License(spdx_id="MPL-2.0", name=None),)
     assert by_name["provider"].license_concluded_from == f"{tree}@local"
     assert by_name["other"] == licensed
