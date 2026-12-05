@@ -557,9 +557,9 @@ async def recorded_records(
         return {}
     values = await state.make_list()
     for path in wanted:
-        found = await state.recorded_derivation(path)
-        if found is not None:
-            await state.list_append(values, found)
+        recorded_value = await state.recorded_derivation(path)
+        if recorded_value is not None:
+            await state.list_append(values, recorded_value)
     walk = await (await helper(state, "sbom")).get("values")
     await state.force(walk)
     return parse_walk(await (await walk(values)).string_value())

@@ -187,7 +187,7 @@ async def detect(detector: str, files: Mapping[str, bytes]) -> tuple[str, ...]:
     return concluded(identified)
 
 
-async def with_source_licenses(  # noqa: PLR0913 -- keyword-only after the inventory
+async def with_source_licenses(
     inventory: Inventory,
     *,
     state: AsyncEvalState,

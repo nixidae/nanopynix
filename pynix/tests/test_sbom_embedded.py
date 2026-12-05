@@ -321,7 +321,7 @@ def test_a_scan_reads_each_composer_vendor_directory_and_its_edges(tmp_path: Pat
 def _gemspec(name: str, version: str, *extra: str) -> str:
     """A spec as ``Gem::Specification#to_ruby`` writes it on install."""
     lines = "\n".join(f"  {line}" for line in extra)
-    return f'''# -*- encoding: utf-8 -*-
+    return f"""# -*- encoding: utf-8 -*-
 # stub: {name} {version} ruby lib
 
 Gem::Specification.new do |s|
@@ -330,7 +330,7 @@ Gem::Specification.new do |s|
 {lines}
   s.add_runtime_dependency(%q<ffi>.freeze, ["~> 1.9".freeze])
 end
-'''
+"""
 
 
 def test_a_scan_finds_each_installed_gem_and_no_other_gemspec(tmp_path: Path) -> None:

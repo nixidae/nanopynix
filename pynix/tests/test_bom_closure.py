@@ -18,7 +18,7 @@ from pynix._impl._sbom_model import parse_walk
 from pynix._nix_helpers import helper
 from pynix.bom import (
     Origin,
-    _recorded_sibling,  # noqa: PLC2701 -- the lookup alone, with a store that names no deriver
+    _recorded_sibling,
     build_bom,
     closure_bom,
     context_derivations,

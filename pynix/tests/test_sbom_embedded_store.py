@@ -11,6 +11,7 @@ import shutil
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from anyio import Path as AnyioPath
 from huggorm import AsyncStore, SourceAccessor, StorePath
 from test_sbom_embedded import _program
 
@@ -58,7 +59,7 @@ async def test_a_path_only_the_store_holds_names_what_it_names_on_disk(tmp_path:
     store = AsyncStore(DUMMY)
     tree = _tools(tmp_path / "tools")
     printed = await store.print_store_path(await store.add_path_to_store("tools-1.0", str(tree)))
-    assert not Path(printed).exists()
+    assert not await AnyioPath(printed).exists()
     expected = scan(tree, printed)
     assert len(expected) > 3
     assert await embedded_packages(store, [printed]) == {printed: expected}
@@ -81,7 +82,7 @@ async def test_a_cache_keeps_every_scan_and_answers_for_the_paths_it_holds(tmp_p
     assert again.kept == {}
 
 
-async def test_a_path_no_store_holds_is_not_kept(tmp_path: Path) -> None:
+async def test_a_path_no_store_holds_is_not_kept() -> None:
     cache = Memory()
     missing = "/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-gone"
     assert await embedded_packages(AsyncStore(DUMMY), [missing], cache=cache) == {}

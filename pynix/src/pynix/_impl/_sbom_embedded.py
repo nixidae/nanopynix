@@ -426,7 +426,7 @@ def _ruby_unescape(dumped: str) -> str:
     """The text of a ``String#dump`` literal, quotes removed."""
 
     def one(match: re.Match[str]) -> str:
-        code = match[1]
+        code: str = match[1]
         if code.startswith("u{"):
             return "".join(chr(int(c, 16)) for c in code[2:-1].split())
         if code[0] in "ux" and len(code) > 1:
@@ -604,19 +604,22 @@ def _regular_files(root: Path) -> Iterator[tuple[Path, int]]:
             yield path, mode
 
 
+#: The files that name one package each, and the parser of each.
+_ONE_PACKAGE: Final = (
+    (_is_python_metadata, parse_python),
+    (_is_npm_manifest, parse_npm),
+    (_is_gemspec, parse_gemspec),
+)
+
+
 def _read(tree: Tree, path: PurePosixPath, executable: bool) -> tuple[Package, ...] | None:
     """The packages the file *path* names: an executable's compiled-in ones, a Python distribution's, npm package's or gem's own, or Composer's list."""
-    if _is_python_metadata(path):
-        package = parse_python(tree.read(path))
-        return (package,) if package else None
-    if _is_npm_manifest(path):
-        package = parse_npm(tree.read(path))
-        return (package,) if package else None
+    for names_one, parse in _ONE_PACKAGE:
+        if names_one(path):
+            package = parse(tree.read(path))
+            return (package,) if package else None
     if _is_composer_manifest(path):
         return parse_composer(tree.read(path))
-    if _is_gemspec(path):
-        package = parse_gemspec(tree.read(path))
-        return (package,) if package else None
     if not executable:
         return None
     with tree.open(path) as stream:

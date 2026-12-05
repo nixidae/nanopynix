@@ -200,28 +200,20 @@ def _maintainer(person: Maintainer) -> str:
 
 
 def _properties(record: Record) -> list[JsonValue]:
-    pairs: list[tuple[str, str]] = []
-    if record.origin is not Origin.VALUE:
+    optional: tuple[tuple[str, str | None], ...] = (
         # No `meta` behind it: a missing license or CPE is unknown, not absent.
-        pairs.append(("nix:recordOrigin", record.origin.value))
-    if record.path.startswith("/"):
-        pairs.append(("nix:outputPath", record.path))
-    if record.output_name:
-        pairs.append(("nix:outputName", record.output_name))
-    if record.drv_path:
-        pairs.append(("nix:drvPath", record.drv_path))
-    if record.nar_size is not None:
-        pairs.append(("nix:narSize", str(record.nar_size)))
-    if record.position:
-        pairs.append(("nix:position", record.position))
-    if record.main_program:
-        pairs.append(("nix:mainProgram", record.main_program))
-    if record.license_declared_by:
-        pairs.append(("nix:licenseDeclaredBy", record.license_declared_by))
-    if record.license_concluded_from:
-        pairs.append(("nix:licenseConcludedFrom", record.license_concluded_from))
-    if record.long_description:
-        pairs.append(("nix:longDescription", record.long_description))
+        ("nix:recordOrigin", record.origin.value if record.origin is not Origin.VALUE else None),
+        ("nix:outputPath", record.path if record.path.startswith("/") else None),
+        ("nix:outputName", record.output_name),
+        ("nix:drvPath", record.drv_path),
+        ("nix:narSize", str(record.nar_size) if record.nar_size is not None else None),
+        ("nix:position", record.position),
+        ("nix:mainProgram", record.main_program),
+        ("nix:licenseDeclaredBy", record.license_declared_by),
+        ("nix:licenseConcludedFrom", record.license_concluded_from),
+        ("nix:longDescription", record.long_description),
+    )
+    pairs: list[tuple[str, str]] = [(name, value) for name, value in optional if value]
     flags = {"nix:unfree": record.unfree, "nix:insecure": record.insecure, "nix:broken": record.broken}
     pairs.extend((name, "true") for name, value in flags.items() if value)
     pairs.extend(("nix:maintainer", _maintainer(person)) for person in record.maintainers)
