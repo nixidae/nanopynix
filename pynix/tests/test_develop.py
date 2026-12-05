@@ -34,6 +34,7 @@ from pynix._impl.develop import (
     _nixpkgs_flake_ref,
     compose_shell_script,
 )
+from pynix.dev_env import DevEnvError, build_environment
 from pynix.develop import Develop
 from support.nix_oracle import require_matching_nix_cli
 
@@ -174,6 +175,11 @@ async def _nix_print_dev_env(nix_file: Path, store_uri: str, *, env: dict[str, s
         pytest.fail(f"the oracle failed: nix print-dev-env exited {result.returncode}\n{result.stderr.decode()}")
     environment: dict[str, Any] = json.loads(result.stdout)
     return environment
+
+
+def _full(key: str) -> str:
+    """A ``derivation show`` key as a store path: JSON format 4 names the base name only."""
+    return key if key.startswith("/") else f"/nix/store/{key}"
 
 
 def _compare(mine: dict[str, Any], theirs: dict[str, Any]) -> None:
@@ -433,6 +439,42 @@ async def test_the_original_derivation_is_untouched(
     drv_path = next(iter(before["derivations"]))
     assert not drv_path.endswith("-env.drv")
     assert "get-env.sh" not in json.dumps(before)
+
+
+@LINUX_CHROOT_BUILD
+async def test_the_library_reads_the_environment_from_a_drv_path(
+    shared_nix_environment: NixTestEnvironment,
+    nixpkgs_path: str,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A caller with only the ``.drv`` path gets what ``print-dev-env`` prints for the file."""
+    nix_file = _write(tmp_path, "plain.nix", _PLAIN_DERIVATION, nixpkgs_path)
+    store_args = shared_nix_environment.pynix_store_args()
+    await parse(["derivation", "show", "--file", str(nix_file), *store_args]).run()
+    drv_path = next(iter(json.loads(capsys.readouterr().out)["derivations"]))
+    await parse(["print-dev-env", "--file", str(nix_file), "--json", *store_args]).run()
+    printed = json.loads(capsys.readouterr().out)
+
+    async with huggorm.AsyncSession(shared_nix_environment.store_uri) as session:
+        environment = await build_environment(session.store(), _full(drv_path))
+
+    assert environment.to_json() == printed
+
+
+async def test_the_library_refuses_a_builder_that_is_not_bash(
+    shared_nix_environment: NixTestEnvironment,
+    nixpkgs_path: str,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    nix_file = _write(tmp_path, "non-bash.nix", _NON_BASH_DERIVATION, nixpkgs_path)
+    await parse(["derivation", "show", "--file", str(nix_file), *shared_nix_environment.pynix_store_args()]).run()
+    drv_path = next(iter(json.loads(capsys.readouterr().out)["derivations"]))
+
+    async with huggorm.AsyncSession(shared_nix_environment.store_uri) as session:
+        with pytest.raises(DevEnvError, match="only works on derivations that use 'bash' as their builder"):
+            await build_environment(session.store(), _full(drv_path))
 
 
 async def test_a_derivation_whose_builder_is_not_bash_is_refused(

@@ -24,14 +24,14 @@ import structlog
 from anyio import Path as AnyioPath
 from huggorm import AsyncEvalState, AsyncStore
 from huggorm.attrpath import flake_outputs, select_attr
-from huggorm.devshell import awrite_dev_shell_derivation
 from huggorm.errors import NixError
 from rich.text import Text
 
 from pynix import _evaluate
-from pynix._dev_env import GET_ENV_SH, BuildEnvironment, DevEnvError, make_rc_script, quote
+from pynix._dev_env import BuildEnvironment, DevEnvError, make_rc_script, quote
 from pynix._store_layout import StoreLayout
 from pynix._util import error_exit, huggorm_build_session, print_json, report_and_exit
+from pynix.dev_env import build_environment, build_error
 from pynix.develop import Develop, PrintDevEnv
 from pynix.target import EvaluationTarget, EvaluationTargetError
 
@@ -207,8 +207,6 @@ async def build_dev_env(
     except EvaluationTargetError as exc:
         report_and_exit(exc)
 
-    get_env_script = await AnyioPath(GET_ENV_SH).read_bytes()
-
     # One store unless the caller named a second one, as huggorm_build_session
     # gives it: two Store objects for one URI are two stores to Nix.
     async with huggorm_build_session(
@@ -238,64 +236,20 @@ async def build_dev_env(
             if locked is not None:
                 await locked.aclose()
 
-        raw = await _read_dev_env(
-            eval_store,
-            build_store,
-            drv_path=drv_path,
-            get_env_script=get_env_script,
-        )
-
-    try:
-        return BuildEnvironment.from_json(raw), shell
-    except DevEnvError as exc:
-        error_exit(str(exc), cause=exc)
-
-
-async def _read_dev_env(
-    eval_store: AsyncStore,
-    build_store: AsyncStore,
-    *,
-    drv_path: str,
-    get_env_script: bytes,
-) -> str:
-    """Rewrite the derivation, build it, and read the JSON that it wrote."""
-    try:
-        shell_drv = await awrite_dev_shell_derivation(
-            eval_store, await eval_store.parse_store_path(drv_path), get_env_script
-        )
-    except NixError as exc:
-        # The one Nix error this command expects: a derivation whose builder is
-        # not bash cannot dump its environment. A traceback would say the same
-        # thing at ten times the length, so report the reason and stop.
-        # `Text.from_ansi` first, and `removeprefix` after: the "error: " of
-        # Nix carries its own colour, so the prefix is not at the start of
-        # `exc.msg` and it is at the start of the plain text of the `Text`.
-        # "Error:" comes from `error_exit`, so this drops the second one.
-        text = Text.from_ansi(str(exc))
-        error_exit(text[len(_NIX_ERROR_PREFIX) :] if text.plain.startswith(_NIX_ERROR_PREFIX) else text, cause=exc)
-    shell_drv_path = await eval_store.print_store_path(shell_drv)
-    logger.info("pynix develop building the environment", drv_path=shell_drv_path)
-    if (error := await _build_error(eval_store, build_store, shell_drv_path)) is not None:
-        error_exit(f"failed to build the development environment: {error}", cause=error)
-
-    # `get-env.sh` writes to whichever output it is given, so take the first
-    # output that has anything in it. develop.cc:303 does the same.
-    layout = await StoreLayout.of(build_store)
-    for output in (await eval_store.query_derivation_output_map(shell_drv)).values():
-        candidate = AnyioPath(layout.to_disk(await eval_store.print_store_path(output)))
-        if await candidate.is_file() and (await candidate.stat()).st_size:
-            return await candidate.read_text()
-    # `return`, though error_exit never returns: NoReturn is assignable to
-    # `str`, and it is what tells ruff that this branch ends the function.
-    return error_exit(f"the build environment of {drv_path} is empty")
-
-
-async def _build_error(eval_store: AsyncStore, build_store: AsyncStore, drv_path: str) -> NixError | None:
-    """Build every output of *drv_path*, and give the first failure, or None."""
-    derived = await build_store.parse_derived_path(f"{drv_path}^*")
-    separate_eval_store = eval_store if eval_store is not build_store else None
-    results = await build_store.build_paths_with_results([derived], eval_store=separate_eval_store)
-    return next((error for result in results if (error := result.error()) is not None), None)
+        logger.info("pynix develop building the environment", drv_path=drv_path)
+        try:
+            environment = await build_environment(eval_store, drv_path, build_store=build_store)
+        except DevEnvError as exc:
+            # `Text.from_ansi` first, and `removeprefix` after: the "error: " of
+            # Nix carries its own colour, so the prefix is not at the start of
+            # the message and it is at the start of the plain text of the `Text`.
+            # "Error:" comes from `error_exit`, so this drops the second one.
+            text = Text.from_ansi(str(exc))
+            error_exit(
+                text[len(_NIX_ERROR_PREFIX) :] if text.plain.startswith(_NIX_ERROR_PREFIX) else text,
+                cause=exc.__cause__ or exc,
+            )
+    return environment, shell
 
 
 async def _nixpkgs_flake_ref(locked: NixpkgsLock | None) -> str:
@@ -371,7 +325,7 @@ async def _nixpkgs_bash(
     value = await select_attr(state, outputs, attrpath)
     drv_path = await _evaluate.derivation_path(state, value)
     logger.info("pynix develop is building the interactive shell", attrpath=attrpath)
-    if await _build_error(eval_store, build_store, drv_path) is not None:
+    if await build_error(eval_store, build_store, drv_path) is not None:
         return None
 
     layout = await StoreLayout.of(build_store)
