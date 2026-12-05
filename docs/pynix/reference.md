@@ -703,6 +703,7 @@ Examples:
   pynix sbom --flake nixpkgs#hello
   pynix sbom --file '<nixpkgs>' --attr hello --format spdx
   pynix sbom --flake .#default --buildtime
+  pynix sbom --flake nixpkgs#hello --cpe-dictionary cpes.csv
 
 | Argument | Type | Help |
 | --- | --- | --- |
@@ -720,6 +721,7 @@ Examples:
 | `--print-build-logs` | `bool` | Print build log lines to stderr. (default: `False`) |
 | `--format` | `Literal[cyclonedx, spdx]` | CycloneDX 1.7 JSON, or SPDX 2.3 JSON. SPDX takes its creation time from SOURCE_DATE_EPOCH when it is set. (default: `'cyclonedx'`) |
 | `--buildtime` | `bool` | Also list the build closure: compilers, build tools and sources. (default: `False`) |
+| `--cpe-dictionary` | `str or None` | A CSV of NVD vendor and product names (github.com/tiiuae/cpedict). A package that states no CPE lists the one its product name suggests, as evidence in CycloneDX. (default: `None`) |
 
 ### `pynix search`
 
