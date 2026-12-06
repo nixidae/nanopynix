@@ -307,6 +307,17 @@ rec {
     };
     # The second names a CVE and a file no host has.
     passthru.patches = [ ./fix.patch "/nonexistent/CVE-2023-9999.diff" ./cve-2024-0001.patch ];
+    # A status OpenVEX lacks leaves its statement out; a non-set entry is skipped.
+    passthru.vex = {
+      "CVE-2025-0002" = {
+        status = "not_affected";
+        justification = "vulnerable_code_not_in_execute_path";
+        detail = "lib never calls the parser";
+      };
+      "GO-2026-0003".status = "under_investigation";
+      "CVE-2025-0004".status = "wontfix";
+      "CVE-2025-0005" = "not a set";
+    };
     meta.license = [ lib.licenses.mit lib.licenses.asl20 ];
     meta.homepage = [ "https://example.org/lib" "https://mirror.example.org/lib" ];
     meta.changelog = "https://example.org/lib/NEWS";
@@ -477,7 +488,20 @@ def test_cyclonedx_lists_the_runtime_closure(
     assert states == {
         "CVE-2023-9999": ("resolved", [{"ref": lib["bom-ref"]}]),
         "CVE-2024-0001": ("resolved_with_pedigree", [{"ref": lib["bom-ref"]}]),
+        "CVE-2025-0002": ("not_affected", [{"ref": lib["bom-ref"]}]),
+        "GO-2026-0003": ("in_triage", [{"ref": lib["bom-ref"]}]),
     }
+    stated = {v["id"]: v for v in bom["vulnerabilities"]}
+    assert stated["CVE-2025-0002"]["analysis"] == {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "lib never calls the parser",
+    }
+    assert stated["CVE-2025-0002"]["properties"] == [
+        {"name": "nix:vexStatus", "value": "not_affected"},
+        {"name": "nix:vexJustification", "value": "vulnerable_code_not_in_execute_path"},
+    ]
+    assert "source" not in stated["GO-2026-0003"]
     assert set(_components(bom)) == {"pynix-sbom-lib"}
     app_ref = bom["metadata"]["component"]["bom-ref"]
     assert {d["ref"]: d["dependsOn"] for d in bom["dependencies"]}[app_ref] == [lib["bom-ref"]]

@@ -60,6 +60,36 @@ class Maintainer:
     github: str | None
 
 
+class VexStatus(StrEnum):
+    """An OpenVEX status."""
+
+    NOT_AFFECTED = "not_affected"
+    AFFECTED = "affected"
+    FIXED = "fixed"
+    UNDER_INVESTIGATION = "under_investigation"
+
+
+class VexJustification(StrEnum):
+    """An OpenVEX justification for ``not_affected``."""
+
+    COMPONENT_NOT_PRESENT = "component_not_present"
+    VULNERABLE_CODE_NOT_PRESENT = "vulnerable_code_not_present"
+    VULNERABLE_CODE_NOT_IN_EXECUTE_PATH = "vulnerable_code_not_in_execute_path"
+    VULNERABLE_CODE_CANNOT_BE_CONTROLLED_BY_ADVERSARY = "vulnerable_code_cannot_be_controlled_by_adversary"
+    INLINE_MITIGATIONS_ALREADY_EXIST = "inline_mitigations_already_exist"
+
+
+@dataclass(frozen=True, slots=True)
+class VexStatement:
+    """One ``passthru.vex`` entry: an OpenVEX statement on the package that carries it."""
+
+    vulnerability: str
+    status: VexStatus
+    justification: VexJustification | None = None
+    #: Why, in words: OpenVEX's impact statement.
+    detail: str | None = None
+
+
 class Origin(StrEnum):
     """What a record was read from, so a reader knows what it can lack."""
 
@@ -111,6 +141,8 @@ class Record:
     insecure: bool | None = None
     broken: bool | None = None
     known_vulnerabilities: tuple[str, ...] = ()
+    #: ``passthru.vex``.
+    vex: tuple[VexStatement, ...] = ()
     cpe: str | None = None
     possible_cpes: tuple[str, ...] = ()
     #: ``meta.identifiers.cpeParts``: what a generated CPE takes as its part and product.
@@ -237,6 +269,28 @@ def _maintainers(value: object) -> tuple[Maintainer, ...]:
     return tuple(m for m in found if m.name or m.email or m.github)
 
 
+def _vex_statement(raw: dict[str, object]) -> VexStatement | None:
+    """The statement *raw* gives, or None for one with an unknown status or justification.
+
+    Leaving a statement out keeps its finding open, never the reverse.
+    """
+    vulnerability, status, justification = (_string(raw.get(k)) for k in ("id", "status", "justification"))
+    if vulnerability is None or status not in set(VexStatus):
+        return None
+    if justification is not None and justification not in set(VexJustification):
+        return None
+    return VexStatement(
+        vulnerability=vulnerability,
+        status=VexStatus(status),
+        justification=VexJustification(justification) if justification is not None else None,
+        detail=_string(raw.get("detail")),
+    )
+
+
+def _vex(value: object) -> tuple[VexStatement, ...]:
+    return tuple(s for s in map(_vex_statement, map(_object, _list(value))) if s is not None)
+
+
 def _record(raw: dict[str, object]) -> Record:
     meta = _object(raw.get("meta"))
     cpe_parts = _object(meta.get("cpeParts"))
@@ -261,6 +315,7 @@ def _record(raw: dict[str, object]) -> Record:
         insecure=_bool(meta.get("insecure")),
         broken=_bool(meta.get("broken")),
         known_vulnerabilities=_strings(meta.get("knownVulnerabilities")),
+        vex=_vex(raw.get("vex")),
         cpe=_string(meta.get("cpe")),
         possible_cpes=_strings(meta.get("possibleCpes")),
         cpe_part=_string(cpe_parts.get("part")),

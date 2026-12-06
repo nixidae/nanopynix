@@ -258,6 +258,26 @@ let
       if isList given then map toString (filter names (flatten given)) else [ ]
     );
 
+  # `passthru.vex`: VEX statements on the package itself, by vulnerability ID,
+  # in OpenVEX's words. `passthru` stays out of the `.drv`, so a statement
+  # added with `overrideAttrs` rebuilds nothing. A type error is no throw
+  # that `tryEval` catches: each step checks the type first.
+  vex =
+    d:
+    guard [ ] (
+      _:
+      let
+        p = d.passthru or null;
+        given = if isAttrs p && isAttrs (p.vex or null) then p.vex else { };
+      in
+      map (id: {
+        inherit id;
+        status = stringOrNull (given.${id}.status or null);
+        justification = stringOrNull (given.${id}.justification or null);
+        detail = stringOrNull (given.${id}.detail or null);
+      }) (filter (id: isAttrs given.${id}) (builtins.attrNames given))
+    );
+
   record =
     entry:
     let
@@ -274,6 +294,7 @@ let
       meta = meta d;
       src = src d;
       patches = patches d;
+      vex = vex d;
       buildReferences = map (o: o.outPath) (depsOf d);
       # The language a package is a module of, as its nixpkgs builder marks it.
       language = guard null (

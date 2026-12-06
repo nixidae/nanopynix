@@ -23,11 +23,32 @@ from pynix._impl._sbom_model import (
     Maintainer,
     Origin,
     Record,
+    VexJustification,
+    VexStatement,
+    VexStatus,
     cve_ids,
     sri_digest,
 )
 
 SPEC_VERSION = "1.7"
+
+# OpenVEX to the nearest CycloneDX words. Two justifications share
+# `code_not_present`, so the OpenVEX words stay in the properties too.
+_STATES: dict[VexStatus, str] = {
+    VexStatus.NOT_AFFECTED: "not_affected",
+    VexStatus.AFFECTED: "exploitable",
+    VexStatus.FIXED: "resolved",
+    VexStatus.UNDER_INVESTIGATION: "in_triage",
+}
+_JUSTIFICATIONS: dict[VexJustification, str] = {
+    VexJustification.COMPONENT_NOT_PRESENT: "code_not_present",
+    VexJustification.VULNERABLE_CODE_NOT_PRESENT: "code_not_present",
+    VexJustification.VULNERABLE_CODE_NOT_IN_EXECUTE_PATH: "code_not_reachable",
+    VexJustification.VULNERABLE_CODE_CANNOT_BE_CONTROLLED_BY_ADVERSARY: "requires_environment",
+    VexJustification.INLINE_MITIGATIONS_ALREADY_EXIST: "protected_by_mitigating_control",
+}
+_VEX_STATUS = "nix:vexStatus"
+_VEX_JUSTIFICATION = "nix:vexJustification"
 
 
 def _hashes(sri: str | None) -> list[JsonValue] | None:
@@ -160,7 +181,10 @@ def vulnerabilities(records: Iterable[Record], texts: Mapping[str, str]) -> list
     A CVE that a patch's name gives is resolved, with pedigree when the
     patch text is in the document. ``meta.knownVulnerabilities`` marks a
     package affected: one vulnerability for each CVE an entry names, and
-    one with no identifier for an entry that names none.
+    one with no identifier for an entry that names none. Each
+    ``passthru.vex`` statement follows, with its OpenVEX status and
+    justification in the properties ``nix:vexStatus`` and
+    ``nix:vexJustification``.
     """
     # (id, description, state, detail) -> the components it affects
     found: dict[tuple[str, str, str, str], set[str]] = {}
@@ -187,7 +211,30 @@ def vulnerabilities(records: Iterable[Record], texts: Mapping[str, str]) -> list
         vulnerability["analysis"] = analysis
         vulnerability["affects"] = [{"ref": ref} for ref in sorted(refs)]
         result.append(vulnerability)
+    stated: dict[VexStatement, set[str]] = {}
+    for record in records:
+        for statement in record.vex:
+            stated.setdefault(statement, set()).add(record.ref)
+    for statement, refs in sorted(stated.items(), key=lambda item: (item[0].vulnerability, sorted(item[1]))):
+        result.append(_vex_vulnerability(statement, refs))
     return result
+
+
+def _vex_vulnerability(statement: VexStatement, refs: Iterable[str]) -> JsonValue:
+    vulnerability: dict[str, JsonValue] = {"id": statement.vulnerability}
+    if cve_ids(statement.vulnerability) == (statement.vulnerability,):
+        vulnerability["source"] = _nvd(statement.vulnerability)
+    analysis: dict[str, JsonValue] = {"state": _STATES[statement.status]}
+    properties: list[JsonValue] = [{"name": _VEX_STATUS, "value": statement.status.value}]
+    if statement.justification is not None:
+        analysis["justification"] = _JUSTIFICATIONS[statement.justification]
+        properties.append({"name": _VEX_JUSTIFICATION, "value": statement.justification.value})
+    if statement.detail:
+        analysis["detail"] = statement.detail
+    vulnerability["analysis"] = analysis
+    vulnerability["affects"] = [{"ref": ref} for ref in sorted(refs)]
+    vulnerability["properties"] = properties
+    return vulnerability
 
 
 def _maintainer(person: Maintainer) -> str:
