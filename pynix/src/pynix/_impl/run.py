@@ -211,12 +211,16 @@ async def run_run(command: Run) -> None:
         except LinuxBuilderError as exc:
             error_exit(str(exc))
         sys.exit(status)
-    resolved = await resolve_program(ProgramRequest.of_run(command))
+    exec_program(await resolve_program(ProgramRequest.of_run(command)), command.args)
+
+
+def exec_program(resolved: ResolvedProgram, args: list[str]) -> None:
+    """Replace this process with *resolved*, given *args*."""
     if resolved.exec_prefix:
-        argv = [*resolved.exec_prefix, resolved.program, *command.args]
+        argv = [*resolved.exec_prefix, resolved.program, *args]
         os.execvp(argv[0], argv)  # noqa: S606 -- the helper that nanopynix ships; see nanopynix.store_exec
         return
     try:
-        os.execv(resolved.program, [resolved.program, *command.args])  # noqa: S606 -- a store path this process just built
+        os.execv(resolved.program, [resolved.program, *args])  # noqa: S606 -- a store path this process just built
     except OSError as exc:
         error_exit(f"unable to execute '{resolved.program}': {exc.strerror}", cause=exc)
