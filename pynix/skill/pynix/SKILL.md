@@ -82,6 +82,11 @@ EOF
   store is unchanged unless `--copy-back`. Linux only.
 - `build --copy URI`: copy the output closure to another store after the build.
 - `search` with no query and a terminal opens a TUI; pass a query or `--no-tui`.
+- `task [NAME [ARGS...]]`: runs attribute NAME of the nearest `tasks.nix`
+  (current directory up to the repository root), called with its argument
+  defaults, in the current directory. Every argument after NAME goes to the
+  task; pynix's own options go before NAME. No NAME: JSON of tasks and their
+  `meta.description`.
 
 ## Fall back to nix
 

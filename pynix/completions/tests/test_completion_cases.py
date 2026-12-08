@@ -57,6 +57,7 @@ ROOT_SUBCOMMANDS = frozenset(
         "search",
         "shell",
         "store",
+        "task",
         "why-depends",
     }
 )

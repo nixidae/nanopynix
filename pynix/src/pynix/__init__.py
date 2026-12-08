@@ -32,6 +32,7 @@ from pynix.run import Run
 from pynix.sbom import Sbom
 from pynix.search import Search
 from pynix.store import Store
+from pynix.task import Task
 from pynix.why_depends import WhyDepends
 
 # **One list, and the order is the order `pynix --help` prints.**
@@ -74,6 +75,7 @@ Pynix = group(
         # `nix shell` is an alias of `nix env shell` (`src/nix/main.cc:166`), and so is this.
         Shell,
         Store,
+        Task,
         WhyDepends,
     ],
 )

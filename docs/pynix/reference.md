@@ -1195,6 +1195,35 @@ Copy store path signatures from substituters
 | `--store` | `str` | Store URI to operate on. (default: `'auto'`) |
 | `--substituter` | `list[str]` | Copy signatures from the specified store. (default: `None`) |
 
+### `pynix task`
+
+Run a task from the nearest tasks.nix
+
+pynix finds tasks.nix in the current directory or the nearest parent, and
+stops at the root of the repository: a directory that holds .git or .jj.
+A file that is a function is called with the defaults of its arguments.
+pynix builds the attribute that NAME names and runs its program in the
+current directory, as pynix run does. Every argument after NAME goes to
+the program, options too, so pynix's own options go before NAME.
+
+Without NAME, pynix prints each task with its meta.description, as JSON.
+
+For --arg or another file: pynix run --file tasks.nix --attr NAME.
+
+Examples:
+  pynix task
+  pynix task fmt
+  pynix task lint.ruff --fix
+
+| Argument | Type | Help |
+| --- | --- | --- |
+| `--option` | `list[tuple[str, str]]` | Set the Nix configuration setting NAME to VALUE (overriding nix.conf). Repeatable. (default: `None`) |
+| `--verbosity` | `str or None` | Nix log verbosity: error, warn, notice, info, talkative, chatty, debug, vomit, or 0-7. (default: `None`) |
+| `--store` | `str` | Store URI to build with. (default: `'auto'`) |
+| `--print-build-logs` | `bool` | Print build log lines to stderr. (default: `False`) |
+| `name` | `str or None` | Attribute path of the task in tasks.nix. (default: `None`) |
+| `args` | `list[str]` | Arguments for the program of the task. (default: `[]`) |
+
 ### `pynix why-depends`
 
 Show the chain of references that puts one store path in the closure of another

@@ -53,12 +53,14 @@ import functools
 import io
 import os
 from collections.abc import AsyncGenerator, Awaitable, Callable, Generator, Sequence
+from pathlib import Path
 from typing import Any, Literal
 
 from huggorm import AsyncEvalState, AsyncSession, AsyncStore
 from huggorm.attrpath import AttrPathSearch
 
 from libpynix.command import Completer
+from pynix._tasks_file import find_tasks_file
 
 #: Which attribute-path search a command applies to the fragment of ``--flake``.
 #:
@@ -379,6 +381,12 @@ def complete_file(*, prefix: str, **_: Any) -> Sequence[str]:
     if path == "-":
         return []
     return [f"{path}#{candidate}" for candidate in _answer(path, fragment)]
+
+
+def complete_task(*, prefix: str, **_: Any) -> Sequence[str]:
+    """Candidates for the task of ``pynix task``: attribute paths of the nearest ``tasks.nix``."""
+    found = find_tasks_file(Path.cwd())
+    return [] if found is None else _answer(str(found), prefix)
 
 
 def complete_path(*, prefix: str, **_: Any) -> Sequence[str]:
