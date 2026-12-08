@@ -464,6 +464,43 @@ def test_an_unknown_option_before_the_remainder_is_refused(capsys: pytest.Captur
     assert "unrecognized arguments: --typo" in capsys.readouterr().err
 
 
+class Runner(Command):
+    """A command whose last positional takes the rest of the line, as `pynix task` has."""
+
+    name: str | None = pos(default=None, help="The task.")
+    args: list[str] = pos(remainder=True, help="Arguments for the task.")
+    verbose: bool = opt(help="An option of the command itself.")
+
+
+class RunnerGroup(Command):
+    """A group, so the remainder sits in a subparser."""
+
+    subcommands = (Runner,)
+
+
+def parse_runner(*arguments: str) -> Command:
+    parser = build_parser(RunnerGroup)
+    return dispatch(parser, parse_args(parser, arguments))
+
+
+def test_a_remainder_positional_takes_options_after_it() -> None:
+    runner = parse_runner("runner", "--verbose", "fmt", "--check", "-x", "a", "--verbose")
+    assert runner.verbose is True  # type: ignore[attr-defined]  # see above
+    assert runner.name == "fmt"  # type: ignore[attr-defined]  # see above
+    assert runner.args == ["--check", "-x", "a", "--verbose"]  # type: ignore[attr-defined]  # see above
+
+
+def test_argparse_drops_one_double_dash_before_a_remainder_positional() -> None:
+    assert parse_runner("runner", "fmt", "--", "x").args == ["x"]  # type: ignore[attr-defined]  # see above
+    assert parse_runner("runner", "fmt", "a", "--", "x").args == ["a", "--", "x"]  # type: ignore[attr-defined]  # see above
+
+
+def test_an_absent_remainder_positional_is_empty() -> None:
+    runner = parse_runner("runner")
+    assert (runner.name, runner.args) == (None, [])  # type: ignore[attr-defined]  # see above
+    assert parse_runner("runner", "fmt").args == []  # type: ignore[attr-defined]  # see above
+
+
 def test_leftovers_without_a_remainder_are_refused(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         parse(Leaf, "--nope")

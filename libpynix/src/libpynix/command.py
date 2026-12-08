@@ -95,8 +95,10 @@ class Spec:
     #: which offers file names.
     complete: Completer | None = None
     #: True for an option that takes every argument after it, as
-    #: `nix shell --command CMD ARGS...` does. Options only, on a `list[str]`
-    #: field. `parse_args` is what makes a `--` after the flag reach it.
+    #: `nix shell --command CMD ARGS...` does, on a `list[str]` field.
+    #: `parse_args` is what makes a `--` after the flag reach it. On a
+    #: positional, the field takes every argument after the positionals
+    #: before it, options included, as `pynix task NAME ARGS...` does.
     remainder: bool = False
     #: True for a single-value option that a second use refuses. argparse
     #: keeps the last value of a repeated option and says nothing, so
@@ -173,9 +175,9 @@ def opt(  # noqa: PLR0913 -- one keyword for each thing a declaration can say; c
 
 
 @no_runtime_type_check  # see opt
-def pos(*, help: str, default: Any = MISSING, complete: Completer | None = None) -> Any:  # noqa: A002 -- see opt
-    """Declare a positional argument."""
-    return Spec(default=default, help=help, positional=True, complete=complete)
+def pos(*, help: str, default: Any = MISSING, complete: Completer | None = None, remainder: bool = False) -> Any:  # noqa: A002 -- see opt
+    """Declare a positional argument. *remainder*: see :attr:`Spec.remainder`."""
+    return Spec(default=default, help=help, positional=True, complete=complete, remainder=remainder)
 
 
 class Command:
@@ -459,6 +461,8 @@ def built_leaf_parsers(parser: argparse.ArgumentParser) -> Iterator[argparse.Arg
 
 def _positional_kwargs(spec: Spec, *, repeated: bool) -> dict[str, Any]:
     """What argparse needs to know about a positional, beyond its type."""
+    if spec.remainder:
+        return {"nargs": argparse.REMAINDER}
     if repeated:
         return {"nargs": "*"}
     if spec.default is not MISSING:
