@@ -118,6 +118,11 @@ BUILD_SHORT = frozenset({"-A", "-f", "-k", "-o"})
 #: description after it. Every completer that answers a plain list meets it.
 _ZSH_EMPTY_DESCRIPTION = "argcomplete sends zsh an empty description, and zsh draws a stray `--`"
 
+#: argcomplete escapes each candidate before the shell takes their common
+#: prefix: `with\ space` and `with\".\"dot` share `with\`, and the shell
+#: inserts that half escape. Nix's script lets readline quote instead.
+_ESCAPED_COMMON_PREFIX = "argcomplete escapes candidates before the shell inserts their common prefix"
+
 #: Nix's log levels, which `--verbosity` takes by name.
 VERBOSITY_LEVELS = frozenset({"error", "warn", "notice", "info", "talkative", "chatty", "debug", "vomit"})
 
@@ -323,6 +328,23 @@ CASES = (
         name="a-shell-installable-is-a-flake-fragment",
         line="pynix env shell {fixtures}/flake/#helloW",
         line_after="pynix env shell {fixtures}/flake/#helloWorld",
+    ),
+    Case(
+        name="a-name-with-a-dot-is-quoted",
+        line="pynix build --file {fixtures}/quoted.nix --attr plain.do",
+        line_after="pynix build --file {fixtures}/quoted.nix --attr 'plain.dot\".\"child'",
+        note=(
+            "`nix` offers `plain.dot.child`, which selects `plain`, then `dot`, then `child`. "
+            "Only the dot is quoted, so the candidate starts with `plain.do`: zsh and fish keep "
+            'only a candidate that starts with the typed word, and dropped `plain."dot.child"`.'
+        ),
+    ),
+    Case(
+        name="two-names-that-start-alike-stay-two",
+        line="pynix build --file {fixtures}/quoted.nix --attr with",
+        line_after="pynix build --file {fixtures}/quoted.nix --attr with",
+        broken_in={"bash": _ESCAPED_COMMON_PREFIX, "zsh": _ESCAPED_COMMON_PREFIX},
+        note='`with space` and `with"."dot` share only `with`, so the shell inserts nothing.',
     ),
     Case(
         name="two-dashes-at-the-root-list-no-subcommand",
