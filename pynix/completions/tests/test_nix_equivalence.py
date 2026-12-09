@@ -198,5 +198,5 @@ def test_a_directory_path_offers_what_nix_offers(equivalence_directory: Path, py
     """
     partial = str(equivalence_directory)[:-4]
     baseline = nix_candidates(["build", "--file", partial], FILE_COMPLETION_INDEX)
-    assert str(equivalence_directory) in baseline, f"nix answered {baseline} for {partial}"
+    assert f"{equivalence_directory}/" in baseline, f"nix answered {baseline} for {partial}"
     assert argcomplete_candidates(f"pynix build --file {partial}", pynix_bin) == baseline
