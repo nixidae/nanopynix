@@ -670,6 +670,11 @@ def build_parser(root: type[Command]) -> argparse.ArgumentParser:
 #: and are noise beside the real candidates.
 _NOT_OFFERED: typing.Final = ("-h", "--help")
 
+#: A candidate that ends in one of these takes no space after it, because the
+#: word goes on. argcomplete's own three, and `.`, after which an attribute
+#: path goes on.
+CONTINUATION_CHARS: typing.Final = "=/:."
+
 
 def complete(parser: argparse.ArgumentParser) -> None:
     """Answer a shell completion, when this start is one, and exit.
@@ -693,7 +698,7 @@ def complete(parser: argparse.ArgumentParser) -> None:
     # inferred type lists only the stock argparse ones.
     safe_actions = argcomplete.finders.safe_actions
     safe_actions.add(_Once)
-    Finder()(parser, exclude=_NOT_OFFERED)
+    Finder()(parser, exclude=_NOT_OFFERED, continuation_chars=CONTINUATION_CHARS)
 
 
 def _let_a_hash_stay_in_the_line() -> None:
