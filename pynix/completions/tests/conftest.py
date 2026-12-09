@@ -25,6 +25,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from _completion_probe import NIX_CONFIG
 
 from test_support.shell_pty import SHELLS, ShellSession
 
@@ -208,13 +209,19 @@ def session_env(pynix_bin: str, home: Path) -> dict[str, str]:
     each callback instead, so every answer here proves that correction is still
     applied.
     """
+    # A flake row needs the `flakes` feature, and the gate has no `nix.conf`
+    # that turns it on. Measured: those rows completed nothing in the gate.
     env = {
         "PATH": os.pathsep.join([pynix_bin, os.environ["PATH"]]),
         "HOME": str(home),
+        "NIX_CONFIG": NIX_CONFIG,
     }
-    terminfo = os.environ.get("TERMINFO_DIRS")
-    if terminfo:
-        env["TERMINFO_DIRS"] = terminfo
+    # `NIX_REMOTE` is the store the gate gives Nix. A flake row copies its
+    # source into a store, and the sandbox has no daemon.
+    for name in ("TERMINFO_DIRS", "NIX_REMOTE"):
+        value = os.environ.get(name)
+        if value:
+            env[name] = value
     return env
 
 
