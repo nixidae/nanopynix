@@ -77,6 +77,8 @@ BUILD_OPTIONS = frozenset(
         "--attr",
         "--copy",
         "--copy-back",
+        "--darwin-builder",
+        "--darwin-builder-snapshot",
         "--dry-run",
         "--eval-store",
         "--expr",
