@@ -38,13 +38,13 @@ let
   # against the plain set and `kr8s` seen from this one would be two
   # derivations of one source.
   #
-  # Additive, with one exception that says why it is here and when it goes.
+  # Additive, with two exceptions that each say why they are here and when they go.
   # Every other name is this repo's own or vendored under nix/, so this set
   # forces no rebuild of nixpkgs' own Python packages and leaves the
   # interpreter derivation itself untouched.
   pythonBase = pkgs.python3.override {
     packageOverrides = pySelf: pyPrev: {
-      # THE ONE OVERRIDE, and one reason for it now.
+      # The first override, and one reason for it now.
       #
       # **The five disabled tests are gone, because nixpkgs disables them
       # itself.** They were the ruff ones: the package runs ruff over the code
@@ -71,6 +71,17 @@ let
       datamodel-code-generator = pyPrev.datamodel-code-generator.overridePythonAttrs (_old: {
         __darwinAllowLocalNetworking = true;
       });
+
+      # The second override: the Lillecarl/argcomplete fork, upstream main
+      # plus the fixes pynix's completion needs (`continuation_chars`, `--`,
+      # zsh separators), each a branch meant for an upstream pull request.
+      # libpynix is its only user in this set. Drop it when upstream releases
+      # all of them.
+      argcomplete = pyPrev.argcomplete.overridePythonAttrs {
+        version = "3.8.0+lillecarl.1";
+        src = sources.argcomplete;
+        doCheck = false;
+      };
 
       kr8s = pySelf.callPackage ./nix/kr8s.nix { src = sources.kr8s; };
 

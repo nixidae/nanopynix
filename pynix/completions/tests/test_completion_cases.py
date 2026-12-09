@@ -113,10 +113,6 @@ BUILD_OPTIONS = frozenset(
 #: nothing, and filtered out by the shell as soon as they type `--`.
 BUILD_SHORT = frozenset({"-A", "-f", "-k", "-o"})
 
-#: argcomplete sends zsh `name:` for a candidate with no description, and
-#: `_describe` then draws the whole list as one group with an empty `--`
-#: description after it. Every completer that answers a plain list meets it.
-_ZSH_EMPTY_DESCRIPTION = "argcomplete sends zsh an empty description, and zsh draws a stray `--`"
 
 #: argcomplete escapes each candidate before the shell takes their common
 #: prefix: `with\ space` and `with\".\"dot` share `with\`, and the shell
@@ -321,7 +317,6 @@ CASES = (
         name="a-shell-installable-is-an-attribute-of-the-file",
         line="pynix shell --file {fixtures}/attrs.nix al",
         candidates=frozenset({"alpha", "alphabet"}),
-        broken_in={"zsh": _ZSH_EMPTY_DESCRIPTION},
         note="`installables` had no completer, so nothing answered.",
     ),
     Case(
