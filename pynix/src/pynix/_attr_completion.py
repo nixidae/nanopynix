@@ -673,7 +673,8 @@ def _reference_candidates(prefix: str) -> list[str]:
     The three sources are the three that ``completeFlakeRef`` reads, in the
     order that function reads them: the bare ``.`` for an empty prefix, the
     directories, and the registry. Nix collects them into a ``std::set``, so
-    the answer is sorted and holds no duplicate.
+    the answer is sorted and holds no duplicate. The ``.`` is spelled ``./``,
+    as every directory is, because readline marks it so in Nix's own script.
 
     **The registry runs under the budget and the directories do not.** A glob
     of one directory cannot hang, and a registry that is slow or unreachable
@@ -681,7 +682,7 @@ def _reference_candidates(prefix: str) -> list[str]:
     """
     candidates = set(_paths(prefix, only_dirs=True))
     if not prefix:
-        candidates.add(".")
+        candidates.add("./")
     candidates.update(_guarded(functools.partial(_registry_references, prefix)))
     return sorted(candidates)
 
