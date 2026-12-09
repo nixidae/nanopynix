@@ -28,7 +28,6 @@
 {
   pkgs,
   tests,
-  ciVersionMatrix,
   variantSuffixes,
 }:
 let
@@ -439,28 +438,6 @@ let
       text = ''
         mkdir -p public
         cp -r --no-preserve=mode,ownership result/. public/
-      '';
-    };
-
-    # The version matrices of the scheduled workflow.
-    #
-    # **This embeds the answer rather than computing it at run time.** The set
-    # of Nix versions is not knowable when the workflow is rendered: a nixpkgs
-    # that arrives between renders can add or drop one. That used to mean five
-    # `nix eval` calls in the step, each with a regular expression that
-    # repeated `ci/variants.nix` in a second language. It does not have to:
-    # this script is itself built from the tree under test, so
-    # `ciVersionMatrix` here is already the current answer and the step is one
-    # `echo` for each group.
-    version-matrix = mkStep {
-      name = "ci-version-matrix";
-      text = ''
-        : "''${GITHUB_OUTPUT:=/dev/stdout}"
-        {
-        ${lib.concatMapStringsSep "\n" (
-          group: "echo ${lib.escapeShellArg "${group}_versions=${builtins.toJSON ciVersionMatrix.${group}}"}"
-        ) (builtins.attrNames ciVersionMatrix)}
-        } >> "$GITHUB_OUTPUT"
       '';
     };
 

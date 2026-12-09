@@ -455,6 +455,19 @@ let
       }) variantSuffixes
     );
 
+  # The test workflows' cases, read when a workflow runs (ghanix
+  # `dynamicMatrix`): the version list moves with the nixpkgs pin, and a
+  # rendered one goes stale (nixidae/nixidae#1871). A dispatch's `select`
+  # names a group (`tsan`, `static-checks`) or a case (`nix_2_35-tsan`).
+  ciCases = (import sources.ghanix { inherit lib; }).lib.selectCases (
+    ciVersionMatrix
+    // {
+      static-checks = [ "static-checks" ];
+      # The one macOS job, on the floor version. `ci/workflows/commit.nix` says why.
+      darwin = [ "nix_2_34" ];
+    }
+  );
+
   # The CI experiments. `ci/experiments.nix` gives the reason each one is a
   # package rather than a script in a workflow file.
   experiments = import ./ci/experiments.nix { inherit pkgs tests; };
@@ -464,7 +477,6 @@ let
   ciSteps = import ./ci/steps.nix {
     inherit
       pkgs
-      ciVersionMatrix
       variantSuffixes
       ;
     inherit tests;
@@ -517,6 +529,7 @@ lib.throwIf (unlistedVariants != [ ])
         experiments
         ciSteps
         ciVersionMatrix
+        ciCases
         storeExecTools
         ;
       # nix build --file . internal.linuxBuilder.manifest

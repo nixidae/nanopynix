@@ -21,7 +21,7 @@ let
   # so CI names `internal.ciSteps.nix_2_34-tsan` directly and this file reads the same
   # attributes CI builds. The marker is gone with it.
   inherit (repo.internal.pkgs) lib;
-  inherit (repo.internal) ciVersionMatrix sources;
+  inherit (repo.internal) sources;
 
   # ghanix is a source of its own in nixidae, because nixkube wants it and
   # has no nanopynix dependency to reach it through. It takes `lib` and
@@ -37,24 +37,15 @@ let
   # and ci/render.py renders on_pages.nix here.
   inherit (ghalib) evalWorkflow;
 
-  # `default.nix` groups the version names, so this file no longer repeats the
-  # variant suffixes as a second list, and `on_schedule.nix` no longer writes
-  # them a third time as a regular expression.
-  inherit (ciVersionMatrix)
-    regular
-    tsan
-    ubsan
-    asan
-    nogc
-    ;
-
-  # The `outputs` of the `version-matrix` job, one for each group above.
-  versionMatrixOutputs = builtins.listToAttrs (
-    map (group: {
-      name = "${group}_versions";
-      value = "\${{ steps.versions.outputs.${group}_versions }}";
-    }) (builtins.attrNames ciVersionMatrix)
-  );
+  # The `cases` job, which evaluates `internal.ciCases` when a workflow runs,
+  # and how the other jobs read it. `default.nix` says why at run time.
+  cases = ghalib.dynamicMatrix {
+    cases = "internal.ciCases";
+    setup = [
+      (steps.checkout { })
+      (steps.installNix { })
+    ];
+  };
 
   # Every gate of nix/checks.nix, so a new one cannot be forgotten by the job
   # that is supposed to run them all.
@@ -180,8 +171,6 @@ let
     docsDeployPollMs = 15 * 60 * 1000;
     # An upload to Codecov of one XML file.
     codecov = 10;
-    # One `echo` for each group, behind one evaluation of the tree.
-    versionMatrix = 20;
   };
 
   # The cap of a job, derived from the caps of its steps.
@@ -919,7 +908,7 @@ in
     mkJob
     mkNixRunStep
     mkSandboxStep
-    versionMatrixOutputs
+    cases
     mkRegularTestJob
     mkDarwinTestJob
     mkTsanTestJob
@@ -932,20 +921,9 @@ in
     mkLastGreenJob
     ;
 
-  # Why these expand statically here, and through a GHA matrix in
-  # `on_schedule.nix`, for the same jobs.
-  #
-  # The names come from `ciVersionMatrix`, which `default.nix` computes and
-  # this file reads at *render* time. The scheduled workflow computes its list
-  # in a step instead, so a nixpkgs that arrives between renders can add or
-  # drop a Nix version and the schedule still tests it. That is the whole of
-  # the difference.
-  #
-  # The per-commit side cannot use a matrix in exchange: the `jobs` dispatch
-  # input selects by exact job name, and a matrix collapses eight jobs into
-  # one id with eight legs. Both mechanisms are load-bearing, so the rule is
-  # that every *kind* of test job exists on both sides, and only the expansion
-  # differs.
+  # One job per kind of test, each across the versions of its group in
+  # `internal.ciCases`, read when the workflow runs. The commit and schedule
+  # workflows take the same jobs; a dispatch narrows either with `select`.
   #
   # **`asan` is on both sides now, and it has the number issue #35 asked
   # for.** That issue said "Do not put it in the per-commit workflow until the
@@ -962,93 +940,34 @@ in
   # cannot hide a leak behind the collector, and where a worker that aborts
   # has nothing to reclaim its memory. Issue #55 exists because such an abort
   # happened inside one of these runs and reported success.
-  mkStaticTestJobs =
+  mkMatrixTestJobs =
     {
       ref ? null,
-      needs ? [ ],
     }:
-    builtins.listToAttrs (
-      map (version: {
-        name = "test-${version}";
-        value = mkRegularTestJob {
-          inherit
-            version
-            ref
-            needs
-            ;
-        };
-      }) regular
-    );
+    lib.mapAttrs'
+      (
+        group: mk:
+        lib.nameValuePair "test-${group}" (
+          cases.forGroup group (
+            mk {
+              version = "\${{ matrix.version }}";
+              inherit ref;
+            }
+            // {
+              strategy = {
+                fail-fast = false;
+                matrix.version = cases.matrix group;
+              };
+            }
+          )
+        )
+      )
+      {
+        regular = mkRegularTestJob;
+        ubsan = mkUbsanTestJob;
+        tsan = mkTsanTestJob;
+        nogc = mkNoGCTestJob;
+        asan = mkAsanTestJob;
+      };
 
-  mkStaticUbsanTestJobs =
-    {
-      ref ? null,
-      needs ? [ ],
-    }:
-    builtins.listToAttrs (
-      map (version: {
-        name = "test-ubsan-${lib.removeSuffix "-ubsan" version}";
-        value = mkUbsanTestJob {
-          inherit
-            version
-            ref
-            needs
-            ;
-        };
-      }) ubsan
-    );
-
-  mkStaticNoGCTestJobs =
-    {
-      ref ? null,
-      needs ? [ ],
-    }:
-    builtins.listToAttrs (
-      map (version: {
-        name = "test-nogc-${lib.removeSuffix "-nogc" version}";
-        value = mkNoGCTestJob {
-          inherit
-            version
-            ref
-            needs
-            ;
-        };
-      }) nogc
-    );
-
-  mkStaticAsanTestJobs =
-    {
-      ref ? null,
-      needs ? [ ],
-    }:
-    builtins.listToAttrs (
-      map (version: {
-        name = "test-asan-${lib.removeSuffix "-asan" version}";
-        value = mkAsanTestJob {
-          inherit
-            version
-            ref
-            needs
-            ;
-        };
-      }) asan
-    );
-
-  mkStaticTsanTestJobs =
-    {
-      ref ? null,
-      needs ? [ ],
-    }:
-    builtins.listToAttrs (
-      map (version: {
-        name = "test-tsan-${lib.removeSuffix "-tsan" version}";
-        value = mkTsanTestJob {
-          inherit
-            version
-            ref
-            needs
-            ;
-        };
-      }) tsan
-    );
 }
