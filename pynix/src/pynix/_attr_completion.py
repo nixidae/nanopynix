@@ -52,6 +52,7 @@ import contextlib
 import functools
 import io
 import os
+import shlex
 from collections.abc import AsyncGenerator, Awaitable, Callable, Generator, Sequence
 from pathlib import Path
 from typing import Any, Literal
@@ -372,15 +373,41 @@ def _record_the_failure() -> None:
         return
 
 
-def complete_attr(*, prefix: str, parsed_args: Any = None, **_: Any) -> Sequence[str]:
-    """Candidates for ``--attr``, read out of the ``--file`` beside it.
+_FILE_FLAGS = ("--file", "-f")
 
-    argcomplete passes the namespace it has parsed so far, so the file is
-    already there when the caller types ``--file F --attr <TAB>``. The other
-    order, ``--attr <TAB> --file F``, answers nothing: the file is not on the
-    line yet, and there is nothing to evaluate.
+
+def _file_on_the_line(parsed_args: Any) -> str | None:
+    """The ``--file`` of the line being completed, whether it comes before the cursor or after it.
+
+    argcomplete parses only the words before the cursor, so ``--attr <TAB>
+    --file F`` had no file. ``nix`` reads the whole line and answers it. The
+    words after the cursor are in ``COMP_LINE``; the first is the rest of the
+    word under the cursor when the cursor is inside one.
     """
-    source = getattr(parsed_args, "file", None)
+    parsed = getattr(parsed_args, "file", None)
+    if parsed:
+        return str(parsed)
+    line = os.environ.get("COMP_LINE", "")
+    point = int(os.environ.get("COMP_POINT", len(line)))
+    rest = line[point:]
+    try:
+        words = shlex.split(rest)
+    except ValueError:
+        return None
+    if words and rest[:1] not in {"", " ", "\t"}:
+        words = words[1:]
+    for index, word in enumerate(words):
+        flag, equals, value = word.partition("=")
+        if flag in _FILE_FLAGS and equals:
+            return value
+        if word in _FILE_FLAGS and index + 1 < len(words):
+            return words[index + 1]
+    return None
+
+
+def complete_attr(*, prefix: str, parsed_args: Any = None, **_: Any) -> Sequence[str]:
+    """Candidates for ``--attr``, read out of the ``--file`` on the same line, before or after it."""
+    source = _file_on_the_line(parsed_args)
     if not source:
         return []
     # A `#` in `--file` carries the first components of the same path, which is
@@ -419,7 +446,7 @@ def complete_installable(*, prefix: str, parsed_args: Any = None, **_: Any) -> S
     ``nix shell`` completes its installables with the base search, as
     ``nix build`` does.
     """
-    if getattr(parsed_args, "file", None):
+    if _file_on_the_line(parsed_args):
         return complete_attr(prefix=prefix, parsed_args=parsed_args)
     return complete_flake(prefix, "base")
 

@@ -8,11 +8,12 @@ expanded path, and the expansion still reaches the evaluator. Issue #279.
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import pytest
 
-from pynix._attr_completion import complete_file
+from pynix._attr_completion import _file_on_the_line, complete_attr, complete_file
 
 
 def test_a_path_prefix_offers_the_file_and_the_directory(tmp_path: Path) -> None:
@@ -78,3 +79,32 @@ def test_a_warning_of_the_evaluator_stays_off_the_command_line(
 
     assert offered == {f"{target}#alpha"}
     assert "pynix-completion-warning" not in capfd.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "after",
+    ["--file {target}", "--file={target}", "-f {target}", "--impure --file {target}"],
+)
+@pytest.mark.forked
+def test_a_file_after_the_cursor_reaches_the_attribute(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, after: str
+) -> None:
+    """``nix build al<TAB> --file F`` answers, so ``--attr al<TAB> --file F`` does too.
+
+    argcomplete parses only the words before the cursor.
+    """
+    target = tmp_path / "attrs.nix"
+    target.write_text("{ alpha = 1; alphabet = 2; beta = 3; }\n", encoding="utf-8")
+    typed = "pynix build --attr al"
+    monkeypatch.setenv("COMP_LINE", f"{typed} {after.format(target=target)}")
+    monkeypatch.setenv("COMP_POINT", str(len(typed)))
+
+    assert set(complete_attr(prefix="al", parsed_args=argparse.Namespace())) == {"alpha", "alphabet"}
+
+
+def test_the_rest_of_the_word_under_the_cursor_is_not_a_file_flag(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The cursor inside ``--fi|le`` leaves ``le`` after it, and that is no flag."""
+    monkeypatch.setenv("COMP_LINE", "pynix build --attr --file x.nix")
+    monkeypatch.setenv("COMP_POINT", str(len("pynix build --attr --fi")))
+
+    assert _file_on_the_line(argparse.Namespace()) is None
