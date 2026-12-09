@@ -6,7 +6,7 @@ from typing import override
 
 from libpynix import pos
 from pynix import _impl
-from pynix._attr_completion import complete_task
+from pynix._attr_completion import complete_task, complete_task_args
 from pynix._settings import ConfiguredCommand, print_build_logs_option, store_option
 
 
@@ -35,7 +35,7 @@ class Task(ConfiguredCommand):
 
     name: str | None = pos(default=None, help="Attribute path of the task in tasks.nix.", complete=complete_task)
 
-    args: list[str] = pos(remainder=True, help="Arguments for the program of the task.")
+    args: list[str] = pos(remainder=True, help="Arguments for the program of the task.", complete=complete_task_args)
 
     @override
     async def run(self) -> None:

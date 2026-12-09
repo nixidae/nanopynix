@@ -252,6 +252,36 @@ async def _names(source: str, attr_prefix: str) -> list[str]:
         return await complete_file_attr_path(state, root, attr_prefix)
 
 
+async def _task_names(source: str, attr_prefix: str) -> list[str]:
+    """:func:`_names`, less what ``pynix task`` cannot run: a task is a derivation or a set of tasks.
+
+    Each candidate is forced, which :func:`_names` never does. A tasks file is
+    small, and ``pynix task`` with no name forces the same values. A candidate
+    that throws stays: the caller sees the error when it runs.
+    """
+    # Imported here for the reason `_names` gives.
+    from huggorm.attrcompletion import complete_file_attr_path  # noqa: PLC0415 -- see `_names`
+    from huggorm.attrpath import parse_attr_path, select_attr_path  # noqa: PLC0415 -- see `_names`
+
+    from pynix._evaluate import evaluate_target, is_derivation  # noqa: PLC0415 -- see `_names`
+    from pynix.target import EvaluationTarget  # noqa: PLC0415 -- see `_names`
+
+    target = EvaluationTarget(file=source, attr=None, flake=None)
+    async with _completion_state() as state:
+        root = await evaluate_target(target, state, auto_call_file=True)
+        kept: list[str] = []
+        for candidate in await complete_file_attr_path(state, root, attr_prefix):
+            try:
+                value = await select_attr_path(state, root, parse_attr_path(candidate))
+                runnable = await is_derivation(state, value) or await value.type_name() == "attrs"
+            except Exception:
+                # Any failure of Nix keeps the candidate; see the docstring.
+                runnable = True
+            if runnable:
+                kept.append(candidate)
+        return kept
+
+
 @contextlib.contextmanager
 def _impatient_git() -> Generator[None]:
     """Give `git` the timeouts of a keypress, and give them back afterwards.
@@ -384,9 +414,23 @@ def complete_file(*, prefix: str, **_: Any) -> Sequence[str]:
 
 
 def complete_task(*, prefix: str, **_: Any) -> Sequence[str]:
-    """Candidates for the task of ``pynix task``: attribute paths of the nearest ``tasks.nix``."""
+    """Candidates for the task of ``pynix task``: the tasks and groups of the nearest ``tasks.nix``."""
     found = find_tasks_file(Path.cwd())
-    return [] if found is None else _answer(str(found), prefix)
+    if found is None:
+        return []
+    return _guarded(functools.partial(_task_names, str(found), prefix))
+
+
+def complete_task_args(*, prefix: str, parsed_args: Any = None, **_: Any) -> Sequence[str]:
+    """Candidates for the arguments of a task: file names, and nothing before the task is named.
+
+    The task's own command line is unknown, and a file name is what most
+    programs take. Before the name, the remainder positional is asked too, and
+    file names there would sit beside the task names.
+    """
+    if getattr(parsed_args, "name", None) is None:
+        return []
+    return _paths(prefix)
 
 
 def complete_path(*, prefix: str, **_: Any) -> Sequence[str]:

@@ -6,6 +6,7 @@ A run ends in ``exec``, so the end-to-end runs are subprocesses, as in
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
@@ -15,7 +16,7 @@ import pytest
 from huggorm.testing.environment import NixTestEnvironment
 
 from pynix import parse
-from pynix._attr_completion import complete_task
+from pynix._attr_completion import complete_task, complete_task_args
 from pynix._tasks_file import find_tasks_file
 
 #: Derivations that never build: listing and completion only evaluate.
@@ -87,8 +88,9 @@ async def test_no_name_lists_each_task_with_its_description(
 
 @pytest.mark.forked
 def test_completion_offers_the_tasks_of_the_nearest_file(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A string is no task, so ``notATask`` is not offered."""
     monkeypatch.chdir(project / "sub" / "deeper")
-    assert set(complete_task(prefix="")) == {"fmt", "lint", "notATask"}
+    assert set(complete_task(prefix="")) == {"fmt", "lint"}
     assert set(complete_task(prefix="lint.")) == {"lint.ruff", "lint.zuban"}
 
 
@@ -96,6 +98,15 @@ def test_completion_without_a_file_offers_nothing(tmp_path: Path, monkeypatch: p
     (tmp_path / ".git").mkdir()
     monkeypatch.chdir(tmp_path)
     assert list(complete_task(prefix="")) == []
+
+
+def test_the_arguments_of_a_task_complete_file_names_after_the_name(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Before the name, the arguments answer nothing, so no file sits beside the task names."""
+    monkeypatch.chdir(project / "sub")
+    assert list(complete_task_args(prefix="", parsed_args=argparse.Namespace())) == []
+    assert list(complete_task_args(prefix="de", parsed_args=argparse.Namespace(name="fmt"))) == ["deeper/"]
 
 
 # --- end to end, in a subprocess --------------------------------------------
