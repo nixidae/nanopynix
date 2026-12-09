@@ -111,6 +111,9 @@ BUILD_OPTIONS = frozenset(
 #: nothing, and filtered out by the shell as soon as they type `--`.
 BUILD_SHORT = frozenset({"-A", "-f", "-k", "-o"})
 
+#: Nix's log levels, which `--verbosity` takes by name.
+VERBOSITY_LEVELS = frozenset({"error", "warn", "notice", "info", "talkative", "chatty", "debug", "vomit"})
+
 #: Every subcommand of `pynix store`.
 STORE_SUBCOMMANDS = frozenset(
     {
@@ -216,6 +219,17 @@ CASES = (
             "What this row states is the other half: the parser does not answer a value with the "
             "option list, which is what clypi did."
         ),
+    ),
+    Case(
+        name="verbosity-offers-its-levels",
+        line="pynix build --verbosity ",
+        candidates=VERBOSITY_LEVELS,
+        note="The levels the help names, and not the file names that argcomplete offers by default.",
+    ),
+    Case(
+        name="a-prefix-of-one-level-finishes-it",
+        line="pynix build --verbosity tal",
+        line_after="pynix build --verbosity talkative",
     ),
     Case(
         name="a-subcommand-lists-its-subcommands",

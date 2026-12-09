@@ -46,6 +46,24 @@ def verbosity_of(value: VerbosityInput) -> Verbosity:
         raise ValueError(f"unknown verbosity {value!r}; expected 0-7 or one of: {valid}") from exc
 
 
+#: What each level adds, for the shells that draw a description.
+_LEVEL_HELP = {
+    Verbosity.ERROR: "errors only",
+    Verbosity.WARN: "and warnings",
+    Verbosity.NOTICE: "and notices",
+    Verbosity.INFO: "and information; Nix's default",
+    Verbosity.TALKATIVE: "and more detail",
+    Verbosity.CHATTY: "and more detail again",
+    Verbosity.DEBUG: "and debug messages",
+    Verbosity.VOMIT: "everything",
+}
+
+
+def complete_verbosity(**_: object) -> dict[str, str]:
+    """The level names, for ``--verbosity``. ``0-7`` parse too, and say less."""
+    return {level.name.lower(): _LEVEL_HELP[level] for level in Verbosity}
+
+
 def _from_int(value: int) -> Verbosity:
     try:
         return Verbosity(value)

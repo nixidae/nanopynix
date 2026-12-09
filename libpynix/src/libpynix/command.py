@@ -45,7 +45,7 @@ import inspect
 import os
 import types
 import typing
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar, override
@@ -53,8 +53,9 @@ from typing import Any, ClassVar, override
 from libpynix._typecheck import no_runtime_type_check
 
 #: What argcomplete calls a completer: it is handed the text typed so far and
-#: answers with the candidates that start with it.
-type Completer = Callable[..., Sequence[str]]
+#: answers with the candidates that start with it. A mapping gives each
+#: candidate a description, which zsh and fish draw beside it.
+type Completer = Callable[..., Sequence[str] | Mapping[str, str]]
 
 
 @dataclass(frozen=True)

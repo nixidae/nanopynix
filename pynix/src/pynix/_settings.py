@@ -48,7 +48,7 @@ from typing import Any
 from libpynix import Command, opt, setting_option, verbosity_steps_option
 from libpynix._typecheck import no_runtime_type_check
 from pynix import _impl
-from pynix._verbosity import DEFAULT_VERBOSITY, stepped, verbosity_of
+from pynix._verbosity import DEFAULT_VERBOSITY, complete_verbosity, stepped, verbosity_of
 
 
 @no_runtime_type_check  # a declaration returns a Spec, and the annotation names the value it will hold
@@ -147,7 +147,8 @@ class ConfiguredCommand(PynixCommand):
     # (nixidae/nixidae#1324). None, not a literal level: Nix's compiled-in
     # default (info) stands when no layer names one.
     verbosity: str | None = option(
-        "Nix log verbosity: error, warn, notice, info, talkative, chatty, debug, vomit, or 0-7."
+        "Nix log verbosity: error, warn, notice, info, talkative, chatty, debug, vomit, or 0-7.",
+        complete=complete_verbosity,
     )
 
     # Nix's `-v`, `--quiet` and `--debug`, hidden: they apply on top of
