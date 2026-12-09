@@ -412,7 +412,7 @@ def complete_attr(*, prefix: str, parsed_args: Any = None, **_: Any) -> Sequence
         return []
     # A `#` in `--file` carries the first components of the same path, which is
     # what `EvaluationTarget.selected_attr` joins at run time.
-    path, _, fragment = source.partition("#")
+    path, _hash, fragment = source.partition("#")
     joined = f"{fragment}.{prefix}" if fragment else prefix
     candidates = _answer(path, joined)
     if not fragment:
