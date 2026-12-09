@@ -413,6 +413,17 @@ def complete_file(*, prefix: str, **_: Any) -> Sequence[str]:
     return [f"{path}#{candidate}" for candidate in _answer(path, fragment)]
 
 
+def complete_installable(*, prefix: str, parsed_args: Any = None, **_: Any) -> Sequence[str]:
+    """Candidates for a positional installable: an attribute of ``--file``, or else a flake reference.
+
+    ``nix shell`` completes its installables with the base search, as
+    ``nix build`` does.
+    """
+    if getattr(parsed_args, "file", None):
+        return complete_attr(prefix=prefix, parsed_args=parsed_args)
+    return complete_flake(prefix, "base")
+
+
 def complete_task(*, prefix: str, **_: Any) -> Sequence[str]:
     """Candidates for the task of ``pynix task``: the tasks and groups of the nearest ``tasks.nix``."""
     found = find_tasks_file(Path.cwd())

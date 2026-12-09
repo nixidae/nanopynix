@@ -113,6 +113,11 @@ BUILD_OPTIONS = frozenset(
 #: nothing, and filtered out by the shell as soon as they type `--`.
 BUILD_SHORT = frozenset({"-A", "-f", "-k", "-o"})
 
+#: argcomplete sends zsh `name:` for a candidate with no description, and
+#: `_describe` then draws the whole list as one group with an empty `--`
+#: description after it. Every completer that answers a plain list meets it.
+_ZSH_EMPTY_DESCRIPTION = "argcomplete sends zsh an empty description, and zsh draws a stray `--`"
+
 #: Nix's log levels, which `--verbosity` takes by name.
 VERBOSITY_LEVELS = frozenset({"error", "warn", "notice", "info", "talkative", "chatty", "debug", "vomit"})
 
@@ -306,6 +311,18 @@ CASES = (
         then="x",
         line_after="pynix build --flake {fixtures}/flake/x",
         note="Nix reads `flake#x` as the registry entry `flake`, and `flake/#x` as the directory.",
+    ),
+    Case(
+        name="a-shell-installable-is-an-attribute-of-the-file",
+        line="pynix shell --file {fixtures}/attrs.nix al",
+        candidates=frozenset({"alpha", "alphabet"}),
+        broken_in={"zsh": _ZSH_EMPTY_DESCRIPTION},
+        note="`installables` had no completer, so nothing answered.",
+    ),
+    Case(
+        name="a-shell-installable-is-a-flake-fragment",
+        line="pynix env shell {fixtures}/flake/#helloW",
+        line_after="pynix env shell {fixtures}/flake/#helloWorld",
     ),
     Case(
         name="two-dashes-at-the-root-list-no-subcommand",

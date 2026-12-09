@@ -6,6 +6,7 @@ from typing import override
 
 from libpynix import opt, pos
 from pynix import _impl
+from pynix._attr_completion import complete_installable
 from pynix._nix_options import arg_option, argjson_option, args_json_option, argstr_option, file_option, impure_option
 from pynix._settings import ConfiguredCommand, PynixCommand, print_build_logs_option, store_option
 
@@ -22,7 +23,7 @@ class Shell(ConfiguredCommand):
       pynix env shell nixpkgs#git --command git log -- README.md
       pynix env shell --file '<nixpkgs>' jq --command jq --version"""
 
-    installables: list[str] = pos(help="Flake references, or attribute paths of --file.")
+    installables: list[str] = pos(help="Flake references, or attribute paths of --file.", complete=complete_installable)
 
     file: str | None = file_option()
 
