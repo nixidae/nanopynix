@@ -285,7 +285,7 @@ def test_a_directory_reaches_the_answer_too(equivalence_flake: Path, pynix_bin: 
     only the glob can offer it.
     """
     partial = str(equivalence_flake)[:-3]
-    assert str(equivalence_flake) in argcomplete_candidates(f"pynix build --flake {partial}", pynix_bin)
+    assert f"{equivalence_flake}/" in argcomplete_candidates(f"pynix build --flake {partial}", pynix_bin)
 
 
 def test_a_command_with_no_search_reads_the_fragment_as_one_path(

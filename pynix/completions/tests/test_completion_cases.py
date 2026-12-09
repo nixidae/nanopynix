@@ -172,6 +172,9 @@ class Case:
     #: The command line the shell is left showing, when the answer is
     #: unambiguous enough to be inserted.
     line_after: str | None = None
+    #: Keys typed after Tab and before the line is read; `line_after` holds
+    #: them. `x` shows whether the shell wrote a space after the word.
+    then: str = ""
     #: Extra rows of the same table that a reader should not lose.
     note: str = field(default="", compare=False)
 
@@ -270,6 +273,36 @@ CASES = (
         ),
     ),
     Case(
+        name="a-lone-directory-takes-a-slash-and-no-space",
+        line="pynix build --file {fixtures}/paths/nes",
+        then="x",
+        line_after="pynix build --file {fixtures}/paths/nested/x",
+        note=(
+            "Nix answers `filenames`, and readline adds the slash. argcomplete has no such answer, "
+            "so the slash is in the candidate, and the script then writes no space. Without it the "
+            "line read `paths/nested x`, and Tab could not go into the directory."
+        ),
+    ),
+    Case(
+        name="a-directory-inside-a-directory-goes-on",
+        line="pynix build --file {fixtures}/paths/nested/",
+        then="x",
+        line_after="pynix build --file {fixtures}/paths/nested/inner/x",
+    ),
+    Case(
+        name="a-lone-file-takes-a-space",
+        line="pynix build --file {fixtures}/paths/nested/inner/d",
+        then="x",
+        line_after="pynix build --file {fixtures}/paths/nested/inner/d.nix x",
+    ),
+    Case(
+        name="a-flake-directory-is-a-path-reference",
+        line="pynix build --flake {fixtures}/fla",
+        then="x",
+        line_after="pynix build --flake {fixtures}/flake/x",
+        note="Nix reads `flake#x` as the registry entry `flake`, and `flake/#x` as the directory.",
+    ),
+    Case(
         name="two-dashes-at-the-root-list-no-subcommand",
         line="pynix --",
         candidates=ROOT_OPTIONS,
@@ -305,17 +338,19 @@ CASES = (
 # marked rather than deleted -- `git log` holds the shape.
 @pytest.mark.parametrize("case", CASES, ids=[case.name for case in CASES])
 @pytest.mark.parametrize("shell", SHELL_NAMES, indirect=True)
-def test_the_shell_offers_what_the_command_owes(case: Case, shell: ShellSession, nix_fixture: Path) -> None:
+def test_the_shell_offers_what_the_command_owes(
+    case: Case, shell: ShellSession, nix_fixture: Path, fixtures: Path
+) -> None:
     # A row that names no Nix file is unchanged by this: no line holds a brace
-    # unless it wrote `{nix}` on purpose.
-    line = case.line.format(nix=nix_fixture)
-    answer = shell.complete(line)
+    # unless it wrote `{nix}` or `{fixtures}` on purpose.
+    line = case.line.format(nix=nix_fixture, fixtures=fixtures)
+    answer = shell.complete(line, case.then)
     if case.candidates is not None:
         assert answer.candidates == set(case.candidates), answer.drawn
     forbidden = answer.candidates & set(case.forbidden)
     assert not forbidden, f"offered {sorted(forbidden)} for {line!r}: {answer.drawn}"
     if case.line_after is not None:
-        assert answer.line == case.line_after.format(nix=nix_fixture), answer.drawn
+        assert answer.line == case.line_after.format(nix=nix_fixture, fixtures=fixtures), answer.drawn
 
 
 #: The case that a candidate list alone cannot see. When no candidate carries

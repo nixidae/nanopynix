@@ -185,6 +185,16 @@ def nix_fixture(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture(scope="session")
+def fixtures() -> Path:
+    """`pynix/completions/fixtures`: one Nix file for each shape a completion meets.
+
+    A row reaches it by writing `{fixtures}` in its line. Its `README.md` names
+    the shapes.
+    """
+    return Path(__file__).resolve().parent.parent / "fixtures"
+
+
+@pytest.fixture(scope="session")
 def session_env(pynix_bin: str, home: Path) -> dict[str, str]:
     """The whole environment a session gets, and nothing else.
 

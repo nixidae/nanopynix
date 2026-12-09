@@ -56,6 +56,11 @@ def nix_candidates(arguments: list[str], index: int = NIX_COMPLETION_INDEX) -> s
     `NIX_GET_COMPLETIONS=<n>` makes `nix` print the kind of completion on the
     first line and then one candidate for each line after it, each one
     optionally followed by a tab and a description.
+
+    **A `filenames` answer is spelled as the user sees it.** Nix's bash script
+    turns on readline's `filenames` mode for that kind, and readline adds a
+    `/` to each directory. pynix writes the slash into the candidate itself,
+    so the baseline gets it here.
     """
     completed = subprocess.run(  # noqa: S603 -- `nix` from PATH, with arguments this module wrote
         ["nix", *arguments],  # noqa: S607 -- `nix` comes from the environment the gate builds
@@ -68,7 +73,10 @@ def nix_candidates(arguments: list[str], index: int = NIX_COMPLETION_INDEX) -> s
     if not lines:
         raise AssertionError(f"nix answered nothing: {completed.stderr[:400]}")
     # The first line is the kind (`normal`, `filenames`, `attrs`).
-    return {line.split("\t", 1)[0] for line in lines[1:] if line}
+    candidates = {line.split("\t", 1)[0] for line in lines[1:] if line}
+    if lines[0] != "filenames":
+        return candidates
+    return {f"{candidate}/" if Path(candidate).expanduser().is_dir() else candidate for candidate in candidates}
 
 
 def argcomplete_candidates(line: str, bin_dir: str) -> set[str]:

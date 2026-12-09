@@ -16,14 +16,14 @@ from pynix._attr_completion import complete_file
 
 
 def test_a_path_prefix_offers_the_file_and_the_directory(tmp_path: Path) -> None:
-    """``Args::completePath`` keeps every glob match, and so does this."""
+    """``Args::completePath`` keeps every glob match, and so does this. A directory ends with ``/``."""
     (tmp_path / "target.nix").write_text("{ }\n", encoding="utf-8")
     (tmp_path / "target-directory").mkdir()
     (tmp_path / "other.nix").write_text("{ }\n", encoding="utf-8")
 
     offered = set(complete_file(prefix=str(tmp_path / "targe")))
 
-    assert offered == {str(tmp_path / "target.nix"), str(tmp_path / "target-directory")}
+    assert offered == {str(tmp_path / "target.nix"), f"{tmp_path / 'target-directory'}/"}
 
 
 def test_a_prefix_that_names_nothing_offers_nothing(tmp_path: Path) -> None:
@@ -45,10 +45,10 @@ def test_a_tilde_comes_back_as_a_tilde(tmp_path: Path, monkeypatch: pytest.Monke
 
 
 def test_a_bare_tilde_offers_the_home_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The head of the prefix is ``~`` with no separator after it."""
+    """The head of the prefix is ``~`` with no separator after it. Home is a directory, so it ends with ``/``."""
     monkeypatch.setenv("HOME", str(tmp_path))
 
-    assert set(complete_file(prefix="~")) == {"~"}
+    assert set(complete_file(prefix="~")) == {"~/"}
 
 
 @pytest.mark.forked

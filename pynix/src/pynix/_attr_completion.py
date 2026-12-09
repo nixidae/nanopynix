@@ -476,6 +476,15 @@ def _paths(prefix: str, *, only_dirs: bool = False) -> list[str]:
     ``os.path.expanduser`` also reads ``~user`` where ``expandTilde`` has a
     ``TODO`` and reads only ``~``. That is a candidate more and never one
     fewer, so it stands.
+
+    **A directory ends with ``/``.** Nix answers ``filenames``, and its bash
+    script lets readline add the slash and drop the space. argcomplete has no
+    such answer: the generated script leaves the space off only when the
+    candidate ends with ``/``, ``:`` or ``=``. Without the slash, Tab after
+    ``paths/nested/`` wrote ``paths/nested/inner `` and Tab could not go in.
+    The slash also makes a bare directory a path flake reference: Nix reads
+    ``flake#x`` as the registry entry ``flake``, and ``flake/#x`` as the
+    directory.
     """
     # Imported here for the reason `_names` gives. `glob` is cheap, and the
     # rule is one rule.
@@ -483,9 +492,10 @@ def _paths(prefix: str, *, only_dirs: bool = False) -> list[str]:
 
     expanded = os.path.expanduser(prefix)  # noqa: PTH111 -- the tilde rule of `_completePath`, and no I/O
     matches = glob.glob(expanded + "*")  # noqa: PTH207 -- `glob.glob` is what Nix calls, and `anyio.Path` is async
+    directories = {candidate for candidate in matches if os.path.isdir(candidate)}  # noqa: PTH112 -- see above
     if only_dirs:
-        matches = [candidate for candidate in matches if os.path.isdir(candidate)]  # noqa: PTH112 -- see above
-    return _retilde(prefix, matches)
+        matches = [candidate for candidate in matches if candidate in directories]
+    return _retilde(prefix, [f"{candidate}/" if candidate in directories else candidate for candidate in matches])
 
 
 def _retilde(prefix: str, candidates: list[str]) -> list[str]:

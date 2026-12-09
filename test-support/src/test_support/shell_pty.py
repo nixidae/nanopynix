@@ -406,11 +406,16 @@ class ShellSession:
         reported = self._child.before
         return reported.rstrip() if isinstance(reported, str) else ""
 
-    def raw_complete(self, line: str) -> RawAnswer:
-        """Type *line*, press Tab, and return what the shell answered.
+    def raw_complete(self, line: str, then: str = "") -> RawAnswer:
+        """Type *line*, press Tab, type *then*, and return what the shell answered.
 
         The line is abandoned afterwards, and the prompt waited for, so that
         one session can answer many completions.
+
+        *then* shows the space after a finished word, which the reported line
+        cannot: zsh leaves that space out of the line until the next key, so
+        the line is stripped on the right. ``x`` after Tab reads ``namex`` or
+        ``name x`` in all three shells.
         """
         # Whatever the previous call left behind, before this one starts. The
         # echo of the keys that abandoned the last line arrives late, and it
@@ -429,6 +434,9 @@ class ShellSession:
         # slow answer is read whole and a fast one costs nothing.
         reported = self._read_to_marker()
         rows = _rows_of(self._screen, start)
+        if then:
+            self._child.send(then)
+            reported = self._read_to_marker()
         # Ctrl-U clears the line, Ctrl-C leaves any pager or menu, and the
         # empty line brings the prompt back so the next call starts clean.
         self._child.send("\x15\x03")
@@ -436,14 +444,14 @@ class ShellSession:
         self._wait_for_prompt()
         return RawAnswer(rows=rows, line=reported)
 
-    def complete(self, line: str) -> Completion:
-        """What the shell did with *line* when Tab was pressed.
+    def complete(self, line: str, then: str = "") -> Completion:
+        """What the shell did with *line* when Tab was pressed, and *then* typed.
 
         One press answers both questions a test asks. A list of candidates is
         what an ambiguous prefix produces, and a finished command line is what
         an unambiguous one produces, and the same key produces each.
         """
-        answer = self.raw_complete(line)
+        answer = self.raw_complete(line, then)
         return Completion(
             candidates=candidates(answer.rows, line),
             line=answer.line,
