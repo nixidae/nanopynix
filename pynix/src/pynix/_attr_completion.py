@@ -243,14 +243,31 @@ async def _names(source: str, attr_prefix: str) -> list[str]:
     # lists an option must not pay that, and a completion is the one caller
     # that needs it.
     from huggorm.attrcompletion import complete_file_attr_path  # noqa: PLC0415 -- see above
+    from huggorm.attrpath import parse_attr_path, select_attr_path  # noqa: PLC0415 -- see above
 
-    from pynix._evaluate import base_attr_search, evaluate_target  # noqa: PLC0415 -- see above
+    from pynix._evaluate import base_attr_search, evaluate_target, is_derivation  # noqa: PLC0415 -- see above
     from pynix.target import EvaluationTarget  # noqa: PLC0415 -- see above
 
     target = EvaluationTarget(file=source, attr=None, flake=None)
     async with _completion_state() as state:
         root = await evaluate_target(target, state, auto_call_file=True, attr_search=base_attr_search())
-        return await complete_file_attr_path(state, root, attr_prefix)
+        candidates = await complete_file_attr_path(state, root, attr_prefix)
+        if len(candidates) != 1:
+            return candidates
+        # **A lone set goes on with a dot, as a directory goes on with a slash.**
+        # `.` is a continuation character for argcomplete, so the shell adds no
+        # space and the next Tab lists the children. Nix reads `set.` as `set`.
+        # Only a lone candidate is forced: forcing each of nixpkgs' names would
+        # evaluate every package, and only a lone one is inserted whole.
+        (candidate,) = candidates
+        try:
+            value = await select_attr_path(state, root, parse_attr_path(candidate))
+            await state.force(value)
+            continues = await value.type_name() == "attrs" and not await is_derivation(state, value)
+        except Exception:
+            # Any failure of Nix leaves the plain name; the caller meets the error when it runs.
+            continues = False
+        return [f"{candidate}." if continues else candidate]
 
 
 async def _task_names(source: str, attr_prefix: str) -> list[str]:

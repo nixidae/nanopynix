@@ -320,6 +320,25 @@ CASES = (
         note="`installables` had no completer, so nothing answered.",
     ),
     Case(
+        name="a-lone-attribute-set-takes-a-dot-and-no-space",
+        line="pynix build --file {fixtures}/attrs.nix --attr bet",
+        then="x",
+        line_after="pynix build --file {fixtures}/attrs.nix --attr beta.x",
+        note="Nix reads `beta.` as `beta`, so the dot costs nothing and the next Tab lists the children.",
+    ),
+    Case(
+        name="a-lone-derivation-takes-a-space",
+        line="pynix build --file {fixtures}/attrs.nix --attr pkgs.hel",
+        then="x",
+        line_after="pynix build --file {fixtures}/attrs.nix --attr pkgs.hello x",
+    ),
+    Case(
+        name="a-lone-leaf-takes-a-space",
+        line="pynix build --file {fixtures}/attrs.nix --attr alphab",
+        then="x",
+        line_after="pynix build --file {fixtures}/attrs.nix --attr alphabet x",
+    ),
+    Case(
         name="a-shell-installable-is-a-flake-fragment",
         line="pynix env shell {fixtures}/flake/#helloW",
         line_after="pynix env shell {fixtures}/flake/#helloWorld",

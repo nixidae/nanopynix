@@ -83,13 +83,27 @@ def equivalence_directory(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return directory
 
 
+def as_nix_spells(candidates: set[str]) -> set[str]:
+    """*candidates* without the dot pynix writes after a lone attribute set.
+
+    **A deliberate deviation.** Nix offers `set`, and its script writes no
+    space after any attribute; the caller types the dot. pynix offers `set.`,
+    so the shell writes no space and the next Tab lists the children, and a
+    leaf still takes its space. Nix reads `set.` as `set`. The shell table
+    pins the dot itself (`a-lone-attribute-set-takes-a-dot-and-no-space`).
+    """
+    if len(candidates) != 1:
+        return candidates
+    return {candidate.removesuffix(".") for candidate in candidates}
+
+
 @pytest.mark.parametrize("prefix", PREFIXES)
 def test_attr_offers_what_nix_offers(prefix: str, equivalence_file: Path, pynix_bin: str) -> None:
     """`--attr` answers the set that `nix` answers for the same file."""
     baseline = nix_candidates(["build", "--file", str(equivalence_file), prefix])
     assert baseline, "nix offered nothing, so this row would pass on any answer at all"
     ours = argcomplete_candidates(f"pynix build --file {equivalence_file} --attr {prefix}", pynix_bin)
-    assert ours == baseline
+    assert as_nix_spells(ours) == baseline
 
 
 @pytest.mark.parametrize("prefix", PREFIXES)
@@ -105,7 +119,7 @@ def test_the_hash_spelling_offers_what_nix_offers(prefix: str, equivalence_file:
     ours = argcomplete_candidates(f"pynix build --file {equivalence_file}#{prefix}", pynix_bin)
     head = f"{equivalence_file}#"
     assert all(candidate.startswith(head) for candidate in ours), ours
-    assert {candidate.removeprefix(head) for candidate in ours} == baseline
+    assert as_nix_spells({candidate.removeprefix(head) for candidate in ours}) == baseline
 
 
 def test_no_value_is_forced(equivalence_file: Path, pynix_bin: str) -> None:
