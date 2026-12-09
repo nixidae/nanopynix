@@ -75,13 +75,19 @@ let
       # The second override: the Lillecarl/argcomplete fork, upstream main
       # plus the fixes pynix's completion needs (`continuation_chars`, `--`,
       # zsh separators), each a branch meant for an upstream pull request.
-      # libpynix is its only user in this set. Drop it when upstream releases
-      # all of them.
+      # Drop it when upstream releases all of them.
       argcomplete = pyPrev.argcomplete.overridePythonAttrs {
         version = "3.8.0+lillecarl.1";
         src = sources.argcomplete;
         doCheck = false;
       };
+
+      # **traitlets keeps nixpkgs' argcomplete, because it tests with it and
+      # nothing more.** With the fork it rebuilt, and with it ipython, httpx,
+      # aiohttp, flask and about fifteen more, all cached in nixpkgs; httpx2
+      # fails its own suite on macOS. datamodel-code-generator runs argcomplete,
+      # so it takes the fork, and this set builds it anyway (above).
+      traitlets = pyPrev.traitlets.override { argcomplete = pyPrev.argcomplete; };
 
       kr8s = pySelf.callPackage ./nix/kr8s.nix { src = sources.kr8s; };
 
