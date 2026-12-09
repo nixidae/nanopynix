@@ -18,6 +18,8 @@ one, and all of them are things a caller can type.
 
 from __future__ import annotations
 
+import shlex
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -175,6 +177,9 @@ class Case:
     #: Keys typed after Tab and before the line is read; `line_after` holds
     #: them. `x` shows whether the shell wrote a space after the word.
     then: str = ""
+    #: The shells this row is known to fail in, each with the defect, as a
+    #: strict `xfail`: the fix of the defect fails the row until the mark goes.
+    broken_in: Mapping[str, str] = field(default_factory=dict, compare=False)
     #: Extra rows of the same table that a reader should not lose.
     note: str = field(default="", compare=False)
 
@@ -339,8 +344,11 @@ CASES = (
 @pytest.mark.parametrize("case", CASES, ids=[case.name for case in CASES])
 @pytest.mark.parametrize("shell", SHELL_NAMES, indirect=True)
 def test_the_shell_offers_what_the_command_owes(
-    case: Case, shell: ShellSession, nix_fixture: Path, fixtures: Path
+    case: Case, shell: ShellSession, nix_fixture: Path, fixtures: Path, request: pytest.FixtureRequest
 ) -> None:
+    broken = case.broken_in.get(shell.spec.name)
+    if broken is not None:
+        request.applymarker(pytest.mark.xfail(reason=broken, strict=True))
     # A row that names no Nix file is unchanged by this: no line holds a brace
     # unless it wrote `{nix}` or `{fixtures}` on purpose.
     line = case.line.format(nix=nix_fixture, fixtures=fixtures)
@@ -350,7 +358,11 @@ def test_the_shell_offers_what_the_command_owes(
     forbidden = answer.candidates & set(case.forbidden)
     assert not forbidden, f"offered {sorted(forbidden)} for {line!r}: {answer.drawn}"
     if case.line_after is not None:
-        assert answer.line == case.line_after.format(nix=nix_fixture, fixtures=fixtures), answer.drawn
+        # The words the shell will run, and not its spelling of them: zsh
+        # writes `flake/\#hello`, because `#` is a glob operator under
+        # `extendedglob`, and the command still receives `flake/#hello`.
+        expected = case.line_after.format(nix=nix_fixture, fixtures=fixtures)
+        assert shlex.split(answer.line) == shlex.split(expected), answer.drawn
 
 
 #: The case that a candidate list alone cannot see. When no candidate carries
