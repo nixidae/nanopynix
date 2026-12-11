@@ -27,6 +27,7 @@ class Status(StrEnum):
     UNTESTED = "untested"
     PARTIAL = "partial"
     MISSING = "missing"
+    OMITTED = "omitted"
 
 
 #: The statuses of a command that pynix's tree holds.
@@ -112,14 +113,16 @@ def problems(entry: Entry) -> list[str]:
     found = []
     if entry.status is Status.IMPLEMENTED and entry.test is None:
         found.append("is implemented and names no test")
-    if entry.status is not Status.IMPLEMENTED and entry.issue is None:
+    if entry.status in {Status.UNTESTED, Status.PARTIAL, Status.MISSING} and entry.issue is None:
         found.append(f"is {entry.status} and names no issue")
+    if entry.status is Status.OMITTED and (entry.reason is None or entry.issue is not None):
+        found.append("is omitted and needs a reason and no issue")
     if entry.status is Status.IMPLEMENTED and entry.issue is not None:
         found.append("is implemented and still names an issue")
     if not entry.in_nix and entry.reason is None:
         found.append("is in no Nix and gives no reason for pynix to have it")
-    if not entry.in_nix and entry.status is Status.MISSING:
-        found.append("is in no Nix and missing from pynix: delete it")
+    if not entry.in_nix and entry.status in {Status.MISSING, Status.OMITTED}:
+        found.append("is in no Nix and not in pynix: delete it")
     return found
 
 

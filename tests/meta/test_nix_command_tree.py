@@ -102,6 +102,16 @@ class TestProblems:
 
         assert problems(entry) == ["is in no Nix and gives no reason for pynix to have it"]
 
+    def test_omitted_needs_a_reason(self) -> None:
+        entry = replace(BASE, status=Status.OMITTED, test=None)
+
+        assert problems(entry) == ["is omitted and needs a reason and no issue"]
+
+    def test_omitted_names_no_issue(self) -> None:
+        entry = replace(BASE, status=Status.OMITTED, test=None, issue=1, reason="x")
+
+        assert problems(entry) == ["is omitted and needs a reason and no issue"]
+
     def test_a_command_of_no_nix_and_no_pynix_is_refused(self) -> None:
         entry = replace(
             BASE,
@@ -113,7 +123,7 @@ class TestProblems:
             reason="x",
         )
 
-        assert problems(entry) == ["is in no Nix and missing from pynix: delete it"]
+        assert problems(entry) == ["is in no Nix and not in pynix: delete it"]
 
 
 class TestParse:

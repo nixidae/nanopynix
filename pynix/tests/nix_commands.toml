@@ -8,6 +8,7 @@
 #   untested     pynix has it and no test runs it; `issue`.
 #   partial      pynix has the name, not what Nix does with it; `issue`.
 #   missing      pynix lacks it; `issue`.
+#   omitted      pynix leaves it out on purpose; `reason`.
 #
 # Which Nix has the command (the default is every supported Nix):
 #   upstream     true, false, ">=X.Y" (added in X.Y) or "<X.Y" (gone in X.Y).
@@ -25,7 +26,7 @@ test = "pynix/tests/test_build.py::test_build_file_derivation"
 
 ["bundle"]
 status = "missing"
-issue = 1916
+issue = 1917
 
 ["config check"]
 status = "implemented"
@@ -40,8 +41,8 @@ status = "implemented"
 test = "pynix/tests/test_copy.py::test_a_copy_carries_the_whole_closure_into_the_second_store"
 
 ["daemon"]
-status = "missing"
-issue = 1916
+status = "omitted"
+reason = "pynixd is the daemon; pynix is the command line. Decided in nixidae/nixidae#1916."
 
 ["derivation add"]
 status = "missing"
@@ -72,9 +73,9 @@ status = "missing"
 issue = 1911
 
 ["flake bake"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["flake check"]
 status = "implemented"
@@ -161,12 +162,12 @@ status = "implemented"
 test = "pynix/tests/test_hash.py::test_the_output_is_the_one_nix_prints"
 
 ["help"]
-status = "missing"
-issue = 1916
+status = "omitted"
+reason = "`pynix --help` and the `--help` of each command cover it. Decided in nixidae/nixidae#1916."
 
 ["help-stores"]
-status = "missing"
-issue = 1916
+status = "omitted"
+reason = "`pynix --help` and the `--help` of each command cover it. Decided in nixidae/nixidae#1916."
 
 ["key convert-public-to-pem"]
 status = "implemented"
@@ -209,19 +210,19 @@ status = "implemented"
 test = "pynix/tests/test_nar.py::test_the_nar_is_byte_equal_to_nix_s"
 
 ["nario export"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["nario import"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["nario list"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["path-info"]
 status = "implemented"
@@ -264,19 +265,19 @@ status = "missing"
 issue = 1910
 
 ["provenance show"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["provenance verify"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["ps"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["realisation info"]
 status = "missing"
@@ -317,9 +318,9 @@ status = "implemented"
 test = "pynix/tests/test_search.py::test_search_builds_index_and_finds_a_match"
 
 ["serve"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["store add"]
 status = "implemented"
@@ -401,8 +402,8 @@ status = "missing"
 issue = 1914
 
 ["store roots-daemon"]
-status = "missing"
-issue = 1916
+status = "omitted"
+reason = "A helper of the daemon's garbage collector, which is pynixd's side. Decided in nixidae/nixidae#1916."
 
 ["store sign"]
 status = "implemented"
@@ -419,19 +420,19 @@ status = "implemented"
 test = "pynix/tests/test_store_verify.py::test_a_modified_path_fails_with_both_hashes"
 
 ["top"]
-status = "missing"
+status = "omitted"
 upstream = false
-issue = 1916
+reason = "A Determinate Nix command, left out until pynix needs it. Decided in nixidae/nixidae#1916."
 
 ["upgrade-nix"]
-status = "missing"
-issue = 1916
+status = "omitted"
+reason = "pynix is not installed the way Nix is. Decided in nixidae/nixidae#1916."
 
 ["version"]
-status = "missing"
+status = "omitted"
 upstream = ">=2.37"
 determinate = false
-issue = 1916
+reason = "`pynix --version` prints the same. Decided in nixidae/nixidae#1916."
 
 ["why-depends"]
 status = "implemented"
