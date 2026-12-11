@@ -1,0 +1,587 @@
+# Every runnable Nix command, and every pynix command, with what pynix does.
+#
+# A key is a command path as `nix` spells it. Groups (`flake`, `store`) are
+# not listed: only the commands that run.
+#
+# status:
+#   implemented  pynix has it; `test` names a test that runs it.
+#   untested     pynix has it and no test runs it; `issue`.
+#   partial      pynix has the name, not what Nix does with it; `issue`.
+#   missing      pynix lacks it; `issue`.
+#
+# Which Nix has the command (the default is every supported Nix):
+#   upstream     true, false, ">=X.Y" (added in X.Y) or "<X.Y" (gone in X.Y).
+#                The `git` lane's `2.37.0pre` counts as 2.37.
+#   determinate  true or false.
+# A command no Nix has is pynix's own and gives a `reason`.
+#
+# tests/meta/test_nix_command_tree.py checks this against pynix's command tree.
+# pynix/tests/test_nix_command_dump.py checks it against `nix __dump-cli`.
+# Neither checks the flags of a command.
+
+["build"]
+status = "implemented"
+test = "pynix/tests/test_build.py::test_build_file_derivation"
+
+["bundle"]
+status = "missing"
+issue = 1916
+
+["config check"]
+status = "implemented"
+test = "pynix/tests/test_config.py::test_config_check"
+
+["config show"]
+status = "implemented"
+test = "pynix/tests/test_config.py::test_config_show"
+
+["copy"]
+status = "implemented"
+test = "pynix/tests/test_copy.py::test_a_copy_carries_the_whole_closure_into_the_second_store"
+
+["daemon"]
+status = "missing"
+issue = 1916
+
+["derivation add"]
+status = "missing"
+issue = 1914
+
+["derivation show"]
+status = "implemented"
+test = "pynix/tests/test_derivation_show.py::test_show_file"
+
+["develop"]
+status = "implemented"
+test = "pynix/tests/test_develop.py::test_a_command_after_the_double_dash_reaches_the_command_untouched"
+
+["edit"]
+status = "implemented"
+test = "pynix/tests/test_edit.py::test_edit_opens_the_file_at_the_line"
+
+["env shell"]
+status = "implemented"
+test = "pynix/tests/test_env_shell.py::test_the_command_finds_the_package_and_what_it_propagates"
+
+["eval"]
+status = "implemented"
+test = "pynix/tests/test_eval.py::test_eval_expr"
+
+["flake archive"]
+status = "missing"
+issue = 1911
+
+["flake bake"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["flake check"]
+status = "implemented"
+test = "pynix/tests/test_flake_check.py::test_a_good_flake_passes"
+
+["flake clone"]
+status = "missing"
+issue = 1911
+
+["flake info"]
+status = "implemented"
+test = "pynix/tests/test_flake_show.py::test_flake_info_aliases_metadata"
+
+["flake init"]
+status = "missing"
+issue = 1911
+
+["flake lock"]
+status = "implemented"
+test = "pynix/tests/test_flake_lock.py::test_lock_writes_every_node"
+
+["flake metadata"]
+status = "implemented"
+test = "pynix/tests/test_flake_metadata.py::test_flake_metadata_matches_nix"
+
+["flake new"]
+status = "missing"
+issue = 1911
+
+["flake prefetch"]
+status = "missing"
+issue = 1902
+
+["flake prefetch-inputs"]
+status = "missing"
+issue = 1902
+
+["flake show"]
+status = "implemented"
+test = "pynix/tests/test_flake_show.py::test_flake_show_root"
+
+["flake update"]
+status = "implemented"
+test = "pynix/tests/test_flake_lock.py::test_update_one_input_leaves_the_other"
+
+["fmt"]
+status = "implemented"
+test = "pynix/tests/test_fmt.py::test_fmt_runs_the_formatter_with_the_arguments_and_the_root"
+
+["formatter build"]
+status = "missing"
+issue = 1912
+
+["formatter run"]
+status = "missing"
+issue = 1912
+
+["hash convert"]
+status = "implemented"
+test = "pynix/tests/test_hash.py::test_convert_takes_every_hash_in_order"
+
+["hash file"]
+status = "implemented"
+test = "pynix/tests/test_hash.py::test_the_file_hash_is_the_digest_of_its_contents"
+
+["hash path"]
+status = "implemented"
+test = "pynix/tests/test_hash.py::test_the_output_is_the_one_nix_prints"
+
+["hash to-base16"]
+status = "implemented"
+test = "pynix/tests/test_hash.py::test_the_output_is_the_one_nix_prints"
+
+["hash to-base32"]
+status = "untested"
+issue = 1915
+
+["hash to-base64"]
+status = "untested"
+issue = 1915
+
+["hash to-sri"]
+status = "implemented"
+test = "pynix/tests/test_hash.py::test_the_output_is_the_one_nix_prints"
+
+["help"]
+status = "missing"
+issue = 1916
+
+["help-stores"]
+status = "missing"
+issue = 1916
+
+["key convert-public-to-pem"]
+status = "implemented"
+upstream = false
+test = "pynix/tests/test_sigs.py::test_a_pem_form_is_the_one_nix_prints"
+reason = "Determinate Nix has it."
+
+["key convert-secret-to-pem"]
+status = "implemented"
+upstream = false
+test = "pynix/tests/test_sigs.py::test_a_pem_form_is_the_one_nix_prints"
+reason = "Determinate Nix has it."
+
+["key convert-secret-to-public"]
+status = "implemented"
+test = "pynix/tests/test_sigs.py::test_the_public_key_is_the_one_nix_derives"
+
+["key generate-secret"]
+status = "implemented"
+test = "pynix/tests/test_sigs.py::test_the_secret_key_has_its_name_and_no_newline"
+
+["log"]
+status = "implemented"
+test = "pynix/tests/test_log.py::test_pynix_log_prints_build_log_from_populated_store"
+
+["nar cat"]
+status = "implemented"
+test = "pynix/tests/test_nar.py::test_cat_prints_a_file"
+
+["nar dump-path"]
+status = "implemented"
+test = "pynix/tests/test_nar.py::test_dump_path_warns_and_packs"
+
+["nar ls"]
+status = "implemented"
+test = "pynix/tests/test_nar.py::test_ls_prints_what_nix_prints"
+
+["nar pack"]
+status = "implemented"
+test = "pynix/tests/test_nar.py::test_the_nar_is_byte_equal_to_nix_s"
+
+["nario export"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["nario import"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["nario list"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["path-info"]
+status = "implemented"
+test = "pynix/tests/test_path_info.py::test_path_info"
+
+["print-dev-env"]
+status = "implemented"
+test = "pynix/tests/test_develop.py::test_a_derivation_whose_builder_is_not_bash_is_refused"
+
+["profile add"]
+status = "missing"
+issue = 1910
+
+["profile diff-closures"]
+status = "missing"
+issue = 1910
+
+["profile history"]
+status = "missing"
+issue = 1910
+
+["profile list"]
+status = "missing"
+issue = 1910
+
+["profile remove"]
+status = "missing"
+issue = 1910
+
+["profile rollback"]
+status = "missing"
+issue = 1910
+
+["profile upgrade"]
+status = "missing"
+issue = 1910
+
+["profile wipe-history"]
+status = "missing"
+issue = 1910
+
+["provenance show"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["provenance verify"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["ps"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["realisation info"]
+status = "missing"
+upstream = "<2.35"
+determinate = false
+issue = 1914
+
+["registry add"]
+status = "implemented"
+test = "pynix/tests/test_registry.py::test_an_added_entry_appears_in_the_list"
+
+["registry list"]
+status = "implemented"
+test = "pynix/tests/test_registry.py::test_the_list_agrees_with_the_nix_command"
+
+["registry pin"]
+status = "implemented"
+test = "pynix/tests/test_registry.py::test_a_pin_writes_a_reference_that_carries_a_revision"
+
+["registry remove"]
+status = "implemented"
+test = "pynix/tests/test_registry.py::test_a_removed_entry_is_gone_from_the_list"
+
+["registry resolve"]
+status = "missing"
+issue = 1913
+
+["repl"]
+status = "implemented"
+test = "pynix/tests/test_repl.py::test_repl_loop_keeps_bindings_and_prints_expression_values"
+
+["run"]
+status = "implemented"
+test = "pynix/tests/test_run.py::test_run_returns_the_exit_status_of_the_program"
+
+["search"]
+status = "implemented"
+test = "pynix/tests/test_search.py::test_search_builds_index_and_finds_a_match"
+
+["serve"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["store add"]
+status = "implemented"
+test = "pynix/tests/test_store_add.py::test_pynix_store_add_dry_run_does_not_import"
+
+["store add-file"]
+status = "implemented"
+test = "pynix/tests/test_store_add.py::test_pynix_store_add_file_imports_and_can_be_read"
+
+["store add-path"]
+status = "implemented"
+test = "pynix/tests/test_store_add.py::test_pynix_store_add_path_imports_directory"
+
+["store build-trace delete"]
+status = "missing"
+upstream = ">=2.37"
+determinate = false
+issue = 1914
+
+["store build-trace info"]
+status = "missing"
+upstream = ">=2.35"
+issue = 1914
+
+["store cat"]
+status = "implemented"
+test = "pynix/tests/test_store_gc.py::test_store_cat_reads_file_from_populated_store"
+
+["store copy-log"]
+status = "missing"
+issue = 1914
+
+["store copy-sigs"]
+status = "implemented"
+test = "pynix/tests/test_sigs.py::test_copy_sigs_imports_what_the_other_store_signed"
+
+["store delete"]
+status = "implemented"
+test = "pynix/tests/test_store_delete.py::test_a_dead_path_is_deleted"
+
+["store diff-closures"]
+status = "implemented"
+test = "pynix/tests/test_store_gc.py::test_store_diff_closures_reports_added_removed_and_size_delta"
+
+["store dump-path"]
+status = "missing"
+issue = 1914
+
+["store gc"]
+status = "partial"
+issue = 1406
+
+["store info"]
+status = "implemented"
+test = "pynix/tests/test_store_gc.py::test_store_info"
+
+["store ls"]
+status = "implemented"
+test = "pynix/tests/test_real_store_scenario.py::test_scenario_reuses_paths_for_follow_up_store_queries"
+
+["store make-content-addressed"]
+status = "missing"
+issue = 1914
+
+["store optimise"]
+status = "implemented"
+test = "pynix/tests/test_store_gc.py::test_optimise_empty_store"
+
+["store path-from-hash-part"]
+status = "implemented"
+test = "pynix/tests/test_store_gc.py::test_path_from_hash_part"
+
+["store prefetch-file"]
+status = "implemented"
+test = "pynix/tests/test_store_prefetch_file.py::test_a_file_is_added_flat_under_the_last_segment_of_the_url"
+
+["store repair"]
+status = "missing"
+issue = 1914
+
+["store roots-daemon"]
+status = "missing"
+issue = 1916
+
+["store sign"]
+status = "implemented"
+test = "pynix/tests/test_sigs.py::test_a_signed_path_verifies_with_the_public_key_only"
+
+["store submit-output"]
+status = "missing"
+upstream = ">=2.37"
+determinate = false
+issue = 1914
+
+["store verify"]
+status = "implemented"
+test = "pynix/tests/test_store_verify.py::test_a_modified_path_fails_with_both_hashes"
+
+["top"]
+status = "missing"
+upstream = false
+issue = 1916
+
+["upgrade-nix"]
+status = "missing"
+issue = 1916
+
+["version"]
+status = "missing"
+upstream = ">=2.37"
+determinate = false
+issue = 1916
+
+["why-depends"]
+status = "implemented"
+test = "pynix/tests/test_why_depends.py::test_a_direct_reference_gives_a_chain_of_two_nodes"
+
+# pynix's own commands. No Nix has them.
+
+["config current-system"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_config.py::test_config_current_system"
+reason = "Prints the effective value of `builtins.currentSystem`."
+
+["sbom"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_sbom.py::test_cyclonedx_lists_the_runtime_closure"
+reason = "Builds a package and prints a Software Bill of Materials for it."
+
+["shell"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_env_shell.py::test_shell_is_env_shell"
+reason = "Nix's alias of `env shell` (`src/nix/main.cc:166`). `nix __dump-cli` leaves aliases out."
+
+["task"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_task.py::test_the_file_in_the_start_directory_wins"
+reason = "Runs an attribute of the nearest `tasks.nix`."
+
+["store add-indirect-root"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_add_perm_root_and_indirect_root"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store add-perm-root"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_add_perm_root_and_indirect_root"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store add-temp-root"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_add_temp_root"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store compute-fs-closure"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_compute_fs_closure"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store dirs"]
+status = "untested"
+upstream = false
+determinate = false
+issue = 1915
+reason = "Prints the configured directories of a local store."
+
+["store ensure-path"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_ensure_path"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store follow-links-to-store-path"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_follow_links_to_store_path"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store gc print-alive"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_print_alive"
+reason = "`nix-store --gc --print-live`, which the nix CLI does not have."
+
+["store gc print-dead"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_print_dead_dry_run"
+reason = "`nix-store --gc --print-dead`, which the nix CLI does not have."
+
+["store gc print-roots"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_print_roots"
+reason = "`nix-store --gc --print-roots`, which the nix CLI does not have."
+
+["store is-valid-path"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_is_valid_path"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store list-valid-paths"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_list_valid_paths"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store query-derivation-outputs"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_query_derivation_outputs"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store query-missing"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_query_missing"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store query-referrers"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_query_referrers"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store query-substitutable-paths"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_query_substitutable_paths"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
+
+["store query-valid-derivers"]
+status = "implemented"
+upstream = false
+determinate = false
+test = "pynix/tests/test_store_gc.py::test_query_valid_derivers"
+reason = "A Store method of Nix's C++ API, which the nix CLI does not expose."
