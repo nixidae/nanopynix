@@ -23,7 +23,7 @@ be read concurrently, which is what the task group below is for.
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
 import anyio
@@ -50,6 +50,7 @@ async def run_process(
     command: Sequence[str],
     cwd: str | os.PathLike[str] | None = None,
     stdin: bytes | None = None,
+    env: Mapping[str, str] | None = None,
 ) -> CompletedProcess:
     """Run ``command``, draining both pipes concurrently, and return its output.
 
@@ -67,8 +68,10 @@ async def run_process(
     this module exists: a child that fills its stdout pipe stops reading its
     stdin, and a parent that writes stdin first would then never drain the
     stdout that unblocks it.
+
+    ``env`` replaces the child's whole environment, as for ``anyio.open_process``.
     """
-    process = await anyio.open_process(list(command), cwd=cwd)
+    process = await anyio.open_process(list(command), cwd=cwd, env=env)
     captured: dict[str, bytes] = {"stdout": b"", "stderr": b""}
 
     async def drain(name: str, stream: ByteReceiveStream | None) -> None:

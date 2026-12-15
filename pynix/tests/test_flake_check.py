@@ -117,7 +117,7 @@ def _blocks(stderr: str) -> set[str]:
     return {"\n".join(block).rstrip() for block in blocks if block}
 
 
-async def _nix_check(environment: NixTestEnvironment, flake: Path, *flags: str) -> tuple[int, str]:
+async def _nix_check(environment: NixTestEnvironment, env: dict[str, str], flake: Path, *flags: str) -> tuple[int, str]:
     await require_matching_nix_cli()
     result = await run_process(
         [
@@ -131,6 +131,7 @@ async def _nix_check(environment: NixTestEnvironment, flake: Path, *flags: str) 
             environment.store_uri,
             f"path:{flake}",
         ],
+        env=env,
     )
     return result.returncode, result.stderr
 
@@ -374,11 +375,14 @@ async def test_a_given_import_from_derivation_setting_wins(
 
 @differs_on_determinate(1334)
 async def test_each_error_prints_as_nix_prints_it(
-    shared_nix_environment: NixTestEnvironment, broken: Path, capsys: pytest.CaptureFixture[str]
+    shared_nix_environment: NixTestEnvironment,
+    child_env: dict[str, str],
+    broken: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Under ``--keep-going`` each failure has its innermost frame, at its
     position, with the code there (nixidae/nixidae#1300)."""
-    code, nix_err = await _nix_check(shared_nix_environment, broken, "--keep-going", "--no-build")
+    code, nix_err = await _nix_check(shared_nix_environment, child_env, broken, "--keep-going", "--no-build")
     assert await _check(shared_nix_environment, broken, "--keep-going", "--no-build") == code == 1
     blocks = _blocks(capsys.readouterr().err)
     assert blocks == _blocks(nix_err)
@@ -388,12 +392,15 @@ async def test_each_error_prints_as_nix_prints_it(
 @pytest.mark.fresh_evaluator
 @differs_on_determinate(1334)
 async def test_the_first_failure_is_the_one_nix_stops_at(
-    shared_nix_environment: NixTestEnvironment, broken: Path, capsys: pytest.CaptureFixture[str]
+    shared_nix_environment: NixTestEnvironment,
+    child_env: dict[str, str],
+    broken: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """``broken`` names its outputs out of alphabetical order, so a walk
     in name order stops at another failure than Nix's. Symbol order is the
     order an evaluator first read each name, so this needs a fresh one."""
-    code, nix_err = await _nix_check(shared_nix_environment, broken, "--no-build")
+    code, nix_err = await _nix_check(shared_nix_environment, child_env, broken, "--no-build")
     assert await _check(shared_nix_environment, broken, "--no-build") == code == 1
     blocks = _blocks(capsys.readouterr().err)
     assert blocks == _blocks(nix_err)
@@ -404,6 +411,7 @@ async def test_the_first_failure_is_the_one_nix_stops_at(
 @differs_on_determinate(1334)
 async def test_a_deep_failure_prints_every_frame_as_nix_does(
     shared_nix_environment: NixTestEnvironment,
+    child_env: dict[str, str],
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
@@ -419,7 +427,7 @@ async def test_a_deep_failure_prints_every_frame_as_nix_does(
         '{\n  hydraJobs.a.b.c = builtins.addErrorContext "while doing the thing" (throw "deep");\n}',
     )
     flags = ["--option", "show-trace", "true"] if show_trace else []
-    code, nix_err = await _nix_check(shared_nix_environment, flake, "--no-build", *flags)
+    code, nix_err = await _nix_check(shared_nix_environment, child_env, flake, "--no-build", *flags)
     if show_trace:
         monkeypatch.setenv("PYNIX_NIX_SHOW_TRACE", "true")
     assert await _check(shared_nix_environment, flake, "--no-build") == code == 1

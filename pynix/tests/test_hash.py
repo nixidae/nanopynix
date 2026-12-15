@@ -36,8 +36,8 @@ async def _pynix(argv: list[str], capsys: pytest.CaptureFixture[str]) -> tuple[i
     return code, captured.out, " ".join(strip_ansi(captured.err + nix_error).split())
 
 
-async def _nix(argv: list[str]) -> tuple[int, str, str]:
-    result = await run_process(["nix", "--extra-experimental-features", "nix-command", "hash", *argv])
+async def _nix(argv: list[str], env: dict[str, str]) -> tuple[int, str, str]:
+    result = await run_process(["nix", "--extra-experimental-features", "nix-command", "hash", *argv], env=env)
     return result.returncode, result.stdout, strip_ansi(result.stderr)
 
 
@@ -102,13 +102,15 @@ async def test_two_format_flags_are_refused(tree: Path, capsys: pytest.CaptureFi
     assert (code, out) == (1, "")
 
 
-async def test_git_mode_is_gated_as_nix_gates_it(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+async def test_git_mode_is_gated_as_nix_gates_it(
+    tree: Path, child_env: dict[str, str], capsys: pytest.CaptureFixture[str]
+) -> None:
     """Measured: Nix 2.35 refuses ``--mode git`` without ``git-hashing``, and
     Nix 2.37pre (master) hashes it without. pynix answers as its own Nix does."""
     await require_matching_nix_cli()
     argv = ["path", "--mode", "git", str(tree)]
     code, out, err = await _pynix(argv, capsys)
-    nix_code, nix_out, _ = await _nix(argv)
+    nix_code, nix_out, _ = await _nix(argv, child_env)
     assert (code, out) == (nix_code, nix_out)
     if nix_code:
         assert "experimental Nix feature 'git-hashing' is disabled" in err
@@ -132,11 +134,11 @@ _ORACLE_CASES = [
 
 @pytest.mark.parametrize("case", _ORACLE_CASES, ids=[" ".join(case) for case in _ORACLE_CASES])
 async def test_the_output_is_the_one_nix_prints(
-    case: list[str], tree: Path, capsys: pytest.CaptureFixture[str]
+    case: list[str], tree: Path, child_env: dict[str, str], capsys: pytest.CaptureFixture[str]
 ) -> None:
     await require_matching_nix_cli()
     argv = [arg.format(tree=tree) for arg in case]
     code, out, _ = await _pynix(argv, capsys)
-    nix_code, nix_out, nix_err = await _nix(argv)
+    nix_code, nix_out, nix_err = await _nix(argv, child_env)
     assert nix_code == 0, nix_err
     assert (code, out) == (nix_code, nix_out)
