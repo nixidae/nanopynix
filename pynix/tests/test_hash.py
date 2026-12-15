@@ -102,10 +102,16 @@ async def test_two_format_flags_are_refused(tree: Path, capsys: pytest.CaptureFi
     assert (code, out) == (1, "")
 
 
-async def test_git_mode_needs_its_experimental_feature(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    code, _, err = await _pynix(["path", "--mode", "git", str(tree)], capsys)
-    assert code == 1
-    assert "experimental Nix feature 'git-hashing' is disabled" in err
+async def test_git_mode_is_gated_as_nix_gates_it(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Measured: Nix 2.35 refuses ``--mode git`` without ``git-hashing``, and
+    Nix 2.37pre (master) hashes it without. pynix answers as its own Nix does."""
+    await require_matching_nix_cli()
+    argv = ["path", "--mode", "git", str(tree)]
+    code, out, err = await _pynix(argv, capsys)
+    nix_code, nix_out, _ = await _nix(argv)
+    assert (code, out) == (nix_code, nix_out)
+    if nix_code:
+        assert "experimental Nix feature 'git-hashing' is disabled" in err
 
 
 _ORACLE_CASES = [
