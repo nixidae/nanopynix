@@ -113,3 +113,9 @@ def test_a_configured_experimental_features_keeps_fetch_tree() -> None:
         features = huggorm.get_setting("experimental-features").split()
     assert "nix-command" in features
     assert "fetch-tree" in features
+
+
+def test_the_suite_s_stores_have_no_remote_builders() -> None:
+    """Nix's default `builders` is `@/etc/nix/machines`, so on a host with that
+    file a test's builds went to its remote builders (nixidae/nixidae#1226)."""
+    assert huggorm.get_setting("builders") == ""
