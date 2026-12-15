@@ -110,7 +110,9 @@ def test_a_configured_experimental_features_keeps_fetch_tree() -> None:
     """pynix's sessions need fetch-tree, and a [nix] or flag value of the setting replaces the whole list."""
     # Not `flakes`: Nix enables fetch-tree with it, so that value hides the loss.
     with applied_nix_settings({"experimental-features": "nix-command"}):
-        features = huggorm.get_setting("experimental-features").split()
+        value = huggorm.get_setting("experimental-features")
+    assert value is not None
+    features = value.split()
     assert "nix-command" in features
     assert "fetch-tree" in features
 

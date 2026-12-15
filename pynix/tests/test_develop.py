@@ -594,7 +594,7 @@ def _environment(**variables: str) -> BuildEnvironment:
 
 def test_bash_names_variables_and_keys_in_order_as_nix_does() -> None:
     # develop.cc keeps both in a std::map, so `nix print-dev-env` sorts them whatever the JSON order.
-    document = {
+    document: dict[str, object] = {
         "variables": {
             "zz": {"type": "var", "value": "1"},
             "aa": {"type": "associative", "value": {"zz": "1", "aa": "2", "mm": "3"}},
