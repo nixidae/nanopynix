@@ -96,6 +96,31 @@ def test_repl_history_uses_xdg_state_home(monkeypatch: Any, tmp_path: Path) -> N
     assert list(_repl_history().load_history_strings()) == ["pkgs.hello"]
 
 
+@pytest.mark.parametrize("state_home", ["state", ""], ids=["relative", "empty"])
+def test_repl_history_ignores_a_state_home_that_is_not_absolute(
+    state_home: str, monkeypatch: Any, tmp_path: Path
+) -> None:
+    # The XDG base directory spec: a relative path in XDG_STATE_HOME is invalid and is ignored.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_STATE_HOME", state_home)
+
+    _repl_history().append_string("1")
+
+    assert (tmp_path / "home" / ".local" / "state" / "pynix" / "repl_history").is_file()
+    assert not (tmp_path / "state").exists()
+
+
+def test_a_history_file_that_cannot_be_used_costs_the_history_not_the_session(monkeypatch: Any, tmp_path: Path) -> None:
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+    (tmp_path / "pynix" / "repl_history").mkdir(parents=True)
+
+    history = _repl_history()
+    history.append_string("1")
+
+    assert list(history.load_history_strings()) == []
+
+
 # Every value double subclasses `AsyncValue`, and every engine double
 # `_ReplEngine`, so that beartype's isinstance checks on annotated parameters
 # accept them. The engine doubles hand each value operation to the value.

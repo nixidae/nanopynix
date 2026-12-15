@@ -201,12 +201,34 @@ def _render_help() -> str:
 _HELP = _render_help()
 
 
+class _KeptHistory(FileHistory):
+    """A history file whose failure costs the history, never the session."""
+
+    def load_history_strings(self) -> Iterable[str]:
+        try:
+            return list(super().load_history_strings())
+        except OSError as exc:
+            _note(f"warning: cannot read the repl history: {exc}")
+            return []
+
+    def store_string(self, string: str) -> None:
+        try:
+            super().store_string(string)
+        except OSError as exc:
+            _note(f"warning: cannot write the repl history: {exc}")
+
+
 def _repl_history() -> FileHistory:
     """Create persistent REPL history in the XDG state directory."""
-    state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
+    # The XDG base directory spec: a relative or empty XDG_STATE_HOME is invalid and is ignored.
+    configured = Path(os.environ.get("XDG_STATE_HOME", ""))
+    state_home = configured if configured.is_absolute() else Path.home() / ".local" / "state"
     path = state_home / "pynix" / "repl_history"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return FileHistory(str(path))
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        _note(f"warning: cannot keep the repl history in {path.parent}: {exc}")
+    return _KeptHistory(str(path))
 
 
 def _nix_input(text: str) -> tuple[str, int] | None:
