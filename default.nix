@@ -87,7 +87,7 @@ let
       # aiohttp, flask and about fifteen more, all cached in nixpkgs; httpx2
       # fails its own suite on macOS. datamodel-code-generator runs argcomplete,
       # so it takes the fork, and this set builds it anyway (above).
-      traitlets = pyPrev.traitlets.override { argcomplete = pyPrev.argcomplete; };
+      traitlets = pyPrev.traitlets.override { inherit (pyPrev) argcomplete; };
 
       kr8s = pySelf.callPackage ./nix/kr8s.nix { src = sources.kr8s; };
 
