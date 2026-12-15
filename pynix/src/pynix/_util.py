@@ -269,6 +269,8 @@ def apply_nix_settings(settings: Mapping[str, str] | None = None) -> None:
             # value alike (`common-args.cc:42`, `config-global.cc:21`).
             if first_refusal((name, value)):
                 _log.warning(exc.message.removeprefix("error: "))
+    # A configured `experimental-features` replaces the whole list, and pynix's sessions need fetch-tree.
+    huggorm.enable_experimental_feature("fetch-tree")
 
 
 def _restored_name(name: str) -> str:

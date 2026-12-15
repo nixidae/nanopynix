@@ -12,6 +12,7 @@ import pytest
 
 from pynix import parse
 from pynix._settings import option_pairs
+from pynix._util import applied_nix_settings
 from pynix.build import Build
 
 _MAIN = "import sys; from pynix import main; sys.argv = ['pynix', *sys.argv[1:]]; main()"
@@ -103,3 +104,12 @@ def test_a_command_with_no_session_gets_the_setting_flags(
     assert result.returncode == code, result.stderr
     if code:
         assert "blake3-hashes" in result.stderr
+
+
+def test_a_configured_experimental_features_keeps_fetch_tree() -> None:
+    """pynix's sessions need fetch-tree, and a [nix] or flag value of the setting replaces the whole list."""
+    # Not `flakes`: Nix enables fetch-tree with it, so that value hides the loss.
+    with applied_nix_settings({"experimental-features": "nix-command"}):
+        features = huggorm.get_setting("experimental-features").split()
+    assert "nix-command" in features
+    assert "fetch-tree" in features
