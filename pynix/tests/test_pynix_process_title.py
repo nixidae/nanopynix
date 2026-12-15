@@ -9,6 +9,7 @@ import pytest
 import rich.traceback
 
 import pynix
+from libpynix import Command
 from pynix._impl import main as impl_main
 
 
@@ -21,8 +22,8 @@ def test_main_sets_up_after_it_parses(monkeypatch: pytest.MonkeyPatch) -> None:
     ``structlog``, which is 195 ms.
     """
     calls: list[tuple[str, str | None]] = []
-    command = MagicMock()
-    monkeypatch.setattr(impl_main, "configure_logging", lambda: calls.append(("logging", None)))
+    command = MagicMock(spec=Command)
+    monkeypatch.setattr(impl_main, "configure_logging", lambda **_: calls.append(("logging", None)))
 
     def _record_traceback_install(**_kwargs: object) -> None:
         calls.append(("traceback", None))
