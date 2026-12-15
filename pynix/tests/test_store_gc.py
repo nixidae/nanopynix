@@ -3,9 +3,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import huggorm
 import pytest
 from huggorm.testing.environment import LINUX_CHROOT_BUILD, NixTestEnvironment, with_nixpkgs
 
+import pynix._impl.store as store_module
 import pynix._util as util_module
 from pynix import parse
 
@@ -312,6 +314,38 @@ async def test_store_cat_reads_through_a_relocated_store(
     await cmd.run()
     captured = capsys.readouterr()
     assert captured.out == "cat-output\n"
+
+
+@pytest.mark.parametrize("verb", ["cat", "ls"])
+async def test_a_collection_between_lookup_and_read_keeps_the_path(
+    isolated_nix_environment: NixTestEnvironment,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    verb: str,
+) -> None:
+    """A collection that runs after `store cat` or `store ls` found the
+    path and before it read it leaves the path alone: the command holds a
+    temp root until it has read. Before: the collection deleted the dead
+    path, and `cat` said it was not a regular file (nixidae/nixidae#1468)."""
+    tree = tmp_path / "pynix-store-race-test"
+    (tree / "share").mkdir(parents=True)
+    (tree / "share" / "message").write_text("still-here\n")
+    out_path = await _add_tree(isolated_nix_environment, tree, capsys)
+    args = isolated_nix_environment.pynix_store_args()
+
+    found = util_module.huggorm_local_store_path
+
+    async def then_collect(store: huggorm.AsyncStore, path: str) -> Path:
+        resolved = await found(store, path)
+        await parse(["store", "gc", "print-dead", "--rip", *args]).run()
+        capsys.readouterr()
+        return resolved
+
+    monkeypatch.setattr(store_module, "huggorm_local_store_path", then_collect)
+    target = f"{out_path}/share/message" if verb == "cat" else f"{out_path}/share"
+    await parse(["store", verb, target, *args]).run()
+    assert capsys.readouterr().out == ("still-here\n" if verb == "cat" else "message\n")
 
 
 async def test_store_ls_reads_through_a_relocated_store(

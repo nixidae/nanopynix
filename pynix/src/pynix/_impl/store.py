@@ -327,29 +327,30 @@ async def run_ensure_path(command: EnsurePath) -> None:
 
 async def run_cat(command: Cat) -> None:
     """The body of :meth:`pynix.store.Cat.run`."""
+    # The read stays inside the session, which holds the path's temp root.
     async with huggorm_store_session(command.store) as (_session, store):
-        resolved = await huggorm_local_store_path(store, command.path)
-
-    if not resolved.is_file():
-        raise SystemExit(f"{command.path} is not a regular file")
-    with resolved.open("rb") as f:
-        sys.stdout.buffer.write(f.read())
+        resolved = anyio.Path(await huggorm_local_store_path(store, command.path))
+        if not await resolved.is_file():
+            raise SystemExit(f"{command.path} is not a regular file")
+        content = await resolved.read_bytes()
+    sys.stdout.buffer.write(content)
 
 
 async def run_ls(command: Ls) -> None:
     """The body of :meth:`pynix.store.Ls.run`."""
+    # The listing stays inside the session, which holds the path's temp root.
     async with huggorm_store_session(command.store) as (_session, store):
         resolved = await huggorm_local_store_path(store, command.path)
-
-    if resolved.is_dir():
-        entries = sorted(resolved.iterdir(), key=lambda path: path.name)
-    elif resolved.exists():
-        entries = [resolved]
-    else:
-        raise SystemExit(f"{command.path} does not exist")
+        if resolved.is_dir():
+            entries = sorted(resolved.iterdir(), key=lambda path: path.name)
+        elif resolved.exists():
+            entries = [resolved]
+        else:
+            raise SystemExit(f"{command.path} does not exist")
+        described = [_directory_entry_to_json(entry) for entry in entries] if command.json else []
 
     if command.json:
-        print_json({"entries": [_directory_entry_to_json(entry) for entry in entries]})
+        print_json({"entries": described})
         return
     for entry in entries:
         sys.stdout.write(entry.name)

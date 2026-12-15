@@ -205,10 +205,17 @@ async def huggorm_local_store_path(store: huggorm.AsyncStore, path: str) -> Path
 
     Raises ``SystemExit`` when the store exposes no local path, which is what
     an ssh or an http store does.
+
+    The path gets a temp root before its validity check, as Nix roots a path
+    before it checks one, so a collection cannot delete it while *store* is
+    open. A caller reads the answer before it closes the store
+    (nixidae/nixidae#1468).
     """
     layout = await StoreLayout.of(store)
     store_path, suffix = _split_store_path(path, layout.store_dir)
-    await store.query_path_info(await store.parse_store_path(store_path))
+    parsed = await store.parse_store_path(store_path)
+    await store.add_temp_root(parsed)
+    await store.query_path_info(parsed)
     if layout.real_store_dir is None:
         raise SystemExit("store does not expose a local filesystem path")
     return Path(layout.to_disk(store_path)) / suffix
