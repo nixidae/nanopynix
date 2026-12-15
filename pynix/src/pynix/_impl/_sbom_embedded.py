@@ -511,6 +511,7 @@ def _declared_of_json(data: dict[str, object]) -> DeclaredLicenses | None:
     return DeclaredLicenses(expression=str(expression) if expression is not None else None, names=names)
 
 
+@runtime_checkable
 class Tree(Protocol):
     """The files of one store path, named by their store paths."""
 

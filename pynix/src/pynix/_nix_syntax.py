@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Protocol, cast
+from typing import Protocol, cast, runtime_checkable
 
 import tree_sitter_nix
 from tree_sitter import Language, Parser, Tree
 
 
+@runtime_checkable
 class _Grammar(Protocol):
     path: str | None
 
 
+@runtime_checkable
 class _GrammarConfig(Protocol):
     grammars: list[_Grammar]
 

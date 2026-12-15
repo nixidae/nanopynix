@@ -25,7 +25,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from importlib import resources
 from pathlib import Path
-from typing import Final, Protocol, cast
+from typing import Final, Protocol, cast, runtime_checkable
 
 import anyio
 import structlog
@@ -56,6 +56,7 @@ class Fetch:
     where: str
 
 
+@runtime_checkable
 class Adapter(Protocol):
     """How one kind of record names its source."""
 

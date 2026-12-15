@@ -34,6 +34,8 @@ async def run_eval(command: Eval) -> None:
     if target.file is None and target.flake is None and target.expr is None:
         stdin_expr = sys.stdin.read()
         logger.info("reading expression from stdin")
+    elif target.expr is not None:
+        logger.info("reading expression from argument")
 
     # An expression on standard input is `nix eval --file -`, so it is a file,
     # and impure (`installables.cc:457`).

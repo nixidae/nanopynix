@@ -22,7 +22,7 @@ import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Final, Protocol
+from typing import Final, Protocol, runtime_checkable
 
 import anyio
 from anyio import Path as AnyioPath
@@ -128,6 +128,7 @@ async def with_store_facts(store: AsyncStore, records: Mapping[str, Record], pat
     return result
 
 
+@runtime_checkable
 class EmbeddedCache(Protocol):
     """Scans kept between calls. A store path never changes, so neither does its scan.
 
