@@ -82,7 +82,11 @@ def error_exit(message: str | Text, *, cause: BaseException | None = None) -> No
     Pass *cause* to chain the exception, so that a ``--debug`` traceback keeps
     the real reason.
     """
-    error_console.print("[red]Error:[/red]", Text.from_ansi(message) if isinstance(message, str) else message)
+    # `soft_wrap`: rich wraps at 80 columns off a terminal, and a break
+    # inside a path makes it wrong to copy.
+    error_console.print(
+        "[red]Error:[/red]", Text.from_ansi(message) if isinstance(message, str) else message, soft_wrap=True
+    )
     raise SystemExit(1) from cause
 
 
