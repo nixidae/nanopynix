@@ -158,7 +158,12 @@ async def resolve_program(request: ProgramRequest, where: _Where | None = None) 
                     await locked.aclose()
             layout = await StoreLayout.of(store)
             program = await _locate(layout, program, request.bin, on_host=where.on_host)
-            return ResolvedProgram(program=program, exec_prefix=layout.exec_prefix())
+            try:
+                exec_prefix = layout.exec_prefix()
+            except RuntimeError as exc:
+                # A relocated store with no store-exec helper: StoreLayout.exec_prefix says why.
+                error_exit(str(exc), cause=exc)
+            return ResolvedProgram(program=program, exec_prefix=exec_prefix)
     except EvaluationTargetError as exc:
         report_and_exit(exc)
 
@@ -216,11 +221,11 @@ async def run_run(command: Run) -> None:
 
 def exec_program(resolved: ResolvedProgram, args: list[str]) -> None:
     """Replace this process with *resolved*, given *args*."""
-    if resolved.exec_prefix:
-        argv = [*resolved.exec_prefix, resolved.program, *args]
-        os.execvp(argv[0], argv)  # noqa: S606 -- the helper that nanopynix ships; see nanopynix.store_exec
-        return
     try:
-        os.execv(resolved.program, [resolved.program, *args])  # noqa: S606 -- a store path this process just built
+        if resolved.exec_prefix:
+            argv = [*resolved.exec_prefix, resolved.program, *args]
+            os.execvp(argv[0], argv)  # noqa: S606 -- the helper that nanopynix ships; see nanopynix.store_exec
+        else:
+            os.execv(resolved.program, [resolved.program, *args])  # noqa: S606 -- a store path this process just built
     except OSError as exc:
-        error_exit(f"unable to execute '{resolved.program}': {exc.strerror}", cause=exc)
+        error_exit(f"unable to execute '{exc.filename or resolved.program}': {exc.strerror}", cause=exc)

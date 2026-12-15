@@ -15,7 +15,10 @@ import huggorm
 import pytest
 from huggorm.testing.environment import NixTestEnvironment
 
-from pynix._impl.run import choose_bin, expected_type, main_program
+from pynix import parse
+from pynix._impl.run import ProgramRequest, choose_bin, expected_type, main_program, resolve_program
+from pynix._store_layout import STORE_EXEC_TOOL, StoreLayout
+from pynix.run import Run
 from pynix.target import EvaluationTargetError
 from test_support.git_fixtures import commit_files, init_repo
 
@@ -146,6 +149,30 @@ def test_run_bin_selects_another_program(
     assert (chosen.returncode, chosen.stdout) == (0, "first\n"), chosen.stderr
     assert unknown.returncode == 1
     assert "it holds: fails, first, second" in " ".join(unknown.stderr.split())
+
+
+async def test_a_relocated_store_with_no_exec_helper_is_one_error_line(
+    shared_nix_environment: NixTestEnvironment,
+    nixpkgs_path: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """``StoreLayout.exec_prefix`` refuses, and the refusal reaches the user as ``Error:``, not a traceback."""
+
+    def refuse(_layout: StoreLayout) -> list[str]:
+        raise RuntimeError(f"{STORE_EXEC_TOOL} is not on PATH")
+
+    monkeypatch.setattr(StoreLayout, "exec_prefix", refuse)
+    flake = _flake(tmp_path / "package", nixpkgs_path, "packages.SYSTEM.default = tools;")
+    command = parse(["run", "--flake", f"{flake}#", "--store", shared_nix_environment.store_uri])
+    assert isinstance(command, Run)
+
+    with pytest.raises(SystemExit) as exited:
+        await resolve_program(ProgramRequest.of_run(command))
+
+    assert exited.value.code == 1
+    assert f"{STORE_EXEC_TOOL} is not on PATH" in capsys.readouterr().err
 
 
 def test_an_app_must_be_an_app(
