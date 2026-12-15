@@ -14,6 +14,10 @@ from huggorm.errors import NixError, UsageError
 from huggorm.testing.environment import NixTestEnvironment
 
 from pynix import parse
+from support.nix_oracle import DETERMINATE
+
+#: Nix's refusal to delete a live path. Measured on Determinate Nix 3.24.0, which names the root or referrer.
+_REFUSED = r"Cannot delete path .* because it's referenced by" if DETERMINATE else r"alive|in use"
 
 # Nix holds a temporary root on each path a process adds or roots until that
 # process exits, and `--ignore-liveness` skips only the permanent roots. So a
@@ -70,7 +74,7 @@ async def test_a_path_a_root_reaches_is_refused(
 ) -> None:
     path = await _add(isolated_nix_environment, "rooted", root=tmp_path / "root")
 
-    with pytest.raises(NixError, match=r"alive|in use"):
+    with pytest.raises(NixError, match=_REFUSED):
         await _delete(isolated_nix_environment, capsys, path)
     assert isolated_nix_environment.physical_path(path).exists()
 
@@ -110,7 +114,7 @@ async def test_a_path_another_path_refers_to_goes_only_with_also_referrers(
     target = await _add(isolated_nix_environment, "target")
     referrer = await _add(isolated_nix_environment, "referrer", references=[target])
 
-    with pytest.raises(NixError, match=r"alive|in use"):
+    with pytest.raises(NixError, match=_REFUSED):
         await _delete(isolated_nix_environment, capsys, target)
     assert isolated_nix_environment.physical_path(target).exists()
 
