@@ -197,9 +197,12 @@ class BuildEnvironment:
         return document
 
     def to_bash(self, ignore: frozenset[str] = IGNORED_VARIABLES) -> str:
-        """Render the environment as bash, mirroring ``develop.cc:151``."""
+        """Render the environment as bash, mirroring ``develop.cc:151``.
+
+        Sorted, variables and keys alike: ``develop.cc`` holds both in a ``std::map``.
+        """
         lines: list[str] = []
-        for name, variable in self.variables.items():
+        for name, variable in sorted(self.variables.items()):
             if name in ignore:
                 continue
             match variable.kind:
@@ -217,7 +220,7 @@ class BuildEnvironment:
                 case "associative":
                     if not isinstance(variable.value, dict):
                         raise DevEnvError(f"variable {name!r} is associative but its value is not an object")
-                    pairs = "".join(f"[{quote(key)}]={quote(item)} " for key, item in variable.value.items())
+                    pairs = "".join(f"[{quote(key)}]={quote(item)} " for key, item in sorted(variable.value.items()))
                     lines.append(f"declare -A {name}=({pairs})")
                 case _:
                     # `unknown`, which the script writes for the declare flags

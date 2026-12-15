@@ -592,6 +592,20 @@ def _environment(**variables: str) -> BuildEnvironment:
     return BuildEnvironment.from_json(json.dumps(document))
 
 
+def test_bash_names_variables_and_keys_in_order_as_nix_does() -> None:
+    # develop.cc keeps both in a std::map, so `nix print-dev-env` sorts them whatever the JSON order.
+    document = {
+        "variables": {
+            "zz": {"type": "var", "value": "1"},
+            "aa": {"type": "associative", "value": {"zz": "1", "aa": "2", "mm": "3"}},
+        },
+        "bashFunctions": {},
+    }
+    bash = BuildEnvironment.from_json(json.dumps(document)).to_bash(frozenset())
+    assert bash.index("declare -A aa=") < bash.index("zz=")
+    assert "declare -A aa=(['aa']='2' ['mm']='3' ['zz']='1' )" in bash
+
+
 def test_the_script_ends_in_exec_so_the_command_keeps_its_status(tmp_path: Path) -> None:
     script = compose_shell_script(_environment(), command=["make", "-j4"], outputs_dir=tmp_path / "outputs")
     assert script.endswith("exec 'make' '-j4'\n")
