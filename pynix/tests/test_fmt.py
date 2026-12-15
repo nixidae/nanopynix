@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -38,7 +37,7 @@ def _flake(path: Path, nixpkgs_path: str, outputs: str) -> Path:
     return path
 
 
-def _fmt(store_uri: str, cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _fmt(store_uri: str, env: dict[str, str], cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
     argv = [
         sys.executable,
         "-c",
@@ -49,24 +48,24 @@ def _fmt(store_uri: str, cwd: Path, *args: str) -> subprocess.CompletedProcess[s
         *args,
     ]
     return subprocess.run(  # noqa: S603 -- fixed argv, no shell, every path from the test itself
-        argv, capture_output=True, text=True, check=False, cwd=cwd, env=os.environ.copy()
+        argv, capture_output=True, text=True, check=False, cwd=cwd, env=env
     )
 
 
 def test_fmt_runs_the_formatter_with_the_arguments_and_the_root(
-    shared_nix_environment: NixTestEnvironment, nixpkgs_path: str, tmp_path: Path
+    shared_nix_environment: NixTestEnvironment, nixpkgs_path: str, tmp_path: Path, child_env: dict[str, str]
 ) -> None:
     flake = _flake(tmp_path / "flake", nixpkgs_path, f"formatter.SYSTEM = {_FORMATTER};")
-    result = _fmt(shared_nix_environment.store_uri, flake / "sub", "--", "a.nix", "--check")
+    result = _fmt(shared_nix_environment.store_uri, child_env, flake / "sub", "--", "a.nix", "--check")
     assert result.returncode == 7, result.stderr
     assert (flake / "marker").read_text(encoding="utf-8") == f"{flake} a.nix --check\n"
 
 
 def test_fmt_names_the_attribute_a_flake_lacks(
-    shared_nix_environment: NixTestEnvironment, nixpkgs_path: str, tmp_path: Path
+    shared_nix_environment: NixTestEnvironment, nixpkgs_path: str, tmp_path: Path, child_env: dict[str, str]
 ) -> None:
     flake = _flake(tmp_path / "flake", nixpkgs_path, "")
-    result = _fmt(shared_nix_environment.store_uri, flake)
+    result = _fmt(shared_nix_environment.store_uri, child_env, flake)
     assert result.returncode == 1
     assert f"formatter.{huggorm.current_system()}" in result.stderr
     assert not (flake / "marker").exists()
