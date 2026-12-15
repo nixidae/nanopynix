@@ -89,6 +89,9 @@ async def output_paths(state: AsyncEvalState, value: AsyncValue) -> list[str]:
 
 def _targets(command: Shell) -> list[EvaluationTarget]:
     arguments = AutoArgOptions.from_command(command)
+    if command.file is not None and "#" in command.file and not command.installables:
+        # `--file F#attr` names its own target; EvaluationTarget splits the fragment.
+        return [EvaluationTarget(file=command.file, attr=None, flake=None, arguments=arguments)]
     if command.file is not None:
         return [
             EvaluationTarget(file=command.file, attr=attr, flake=None, arguments=arguments)
@@ -99,7 +102,7 @@ def _targets(command: Shell) -> list[EvaluationTarget]:
 
 async def prepare_shell(command: Shell) -> ShellEnvironment:
     """Build every installable of *command*, and compute the ``PATH`` it gets."""
-    if not command.installables:
+    if not _targets(command):
         error_exit("name at least one installable")
     try:
         async with huggorm_build_session(

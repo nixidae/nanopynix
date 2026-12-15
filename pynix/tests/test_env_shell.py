@@ -109,6 +109,16 @@ def test_a_double_dash_in_the_command_reaches_the_command(
     assert (result.returncode, result.stdout) == (0, "tool -- x\n"), result.stderr
 
 
+def test_a_file_with_an_attribute_is_the_one_installable(
+    child_env: dict[str, str], shared_nix_environment: NixTestEnvironment, packages: Path
+) -> None:
+    """``--file F#attr`` names its target, as it does for build and eval."""
+    result = _shell(
+        shared_nix_environment.store_uri, Path(f"{packages}#tool"), "--command", "pynix-test-tool", env=child_env
+    )
+    assert (result.returncode, result.stdout) == (0, "tool\n"), result.stderr
+
+
 def test_the_exit_status_of_the_command_reaches_the_caller(
     child_env: dict[str, str], shared_nix_environment: NixTestEnvironment, packages: Path
 ) -> None:
