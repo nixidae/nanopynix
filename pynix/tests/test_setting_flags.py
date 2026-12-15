@@ -109,11 +109,13 @@ def test_a_command_with_no_session_gets_the_setting_flags(
 def test_a_configured_experimental_features_keeps_fetch_tree() -> None:
     """pynix's sessions need fetch-tree, and a [nix] or flag value of the setting replaces the whole list."""
     # Not `flakes`: Nix enables fetch-tree with it, so that value hides the loss.
-    with applied_nix_settings({"experimental-features": "nix-command"}):
+    # Not `nix-command` either: Determinate Nix has stabilised both and drops
+    # them from the setting, so the assertion below could never hold there.
+    with applied_nix_settings({"experimental-features": "ca-derivations"}):
         value = huggorm.get_setting("experimental-features")
     assert value is not None
     features = value.split()
-    assert "nix-command" in features
+    assert "ca-derivations" in features
     assert "fetch-tree" in features
 
 
