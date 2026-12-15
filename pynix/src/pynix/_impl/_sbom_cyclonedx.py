@@ -186,8 +186,26 @@ def vulnerabilities(records: Iterable[Record], texts: Mapping[str, str]) -> list
     justification in the properties ``nix:vexStatus`` and
     ``nix:vexJustification``.
     """
-    # (id, description, state, detail) -> the components it affects
-    found: dict[tuple[str, str, str, str], set[str]] = {}
+    records = list(records)
+    result: list[JsonValue] = [
+        _found_vulnerability(finding, refs) for finding, refs in sorted(_nix_findings(records, texts).items())
+    ]
+    stated: dict[VexStatement, set[str]] = {}
+    for record in records:
+        for statement in record.vex:
+            stated.setdefault(statement, set()).add(record.ref)
+    for statement, refs in sorted(stated.items(), key=lambda item: (item[0].vulnerability, sorted(item[1]))):
+        result.append(_vex_vulnerability(statement, refs))
+    return result
+
+
+#: (id, description, state, detail) of one thing Nix states about a vulnerability.
+_Finding = tuple[str, str, str, str]
+
+
+def _nix_findings(records: Iterable[Record], texts: Mapping[str, str]) -> dict[_Finding, set[str]]:
+    """Each finding of a patch name or ``meta.knownVulnerabilities``, with the components it affects."""
+    found: dict[_Finding, set[str]] = {}
     for record in records:
         for path in record.patches:
             name = PurePosixPath(path).name
@@ -197,27 +215,23 @@ def vulnerabilities(records: Iterable[Record], texts: Mapping[str, str]) -> list
         for entry in record.known_vulnerabilities:
             for key in [(cve, "", "exploitable", entry) for cve in cve_ids(entry)] or [("", entry, "exploitable", "")]:
                 found.setdefault(key, set()).add(record.ref)
-    result: list[JsonValue] = []
-    for (cve, description, state, detail), refs in sorted(found.items()):
-        vulnerability: dict[str, JsonValue] = {}
-        if cve:
-            vulnerability["id"] = cve
-            vulnerability["source"] = _nvd(cve)
-        if description:
-            vulnerability["description"] = description
-        analysis: dict[str, JsonValue] = {"state": state}
-        if detail:
-            analysis["detail"] = detail
-        vulnerability["analysis"] = analysis
-        vulnerability["affects"] = [{"ref": ref} for ref in sorted(refs)]
-        result.append(vulnerability)
-    stated: dict[VexStatement, set[str]] = {}
-    for record in records:
-        for statement in record.vex:
-            stated.setdefault(statement, set()).add(record.ref)
-    for statement, refs in sorted(stated.items(), key=lambda item: (item[0].vulnerability, sorted(item[1]))):
-        result.append(_vex_vulnerability(statement, refs))
-    return result
+    return found
+
+
+def _found_vulnerability(finding: _Finding, refs: Iterable[str]) -> JsonValue:
+    cve, description, state, detail = finding
+    vulnerability: dict[str, JsonValue] = {}
+    if cve:
+        vulnerability["id"] = cve
+        vulnerability["source"] = _nvd(cve)
+    if description:
+        vulnerability["description"] = description
+    analysis: dict[str, JsonValue] = {"state": state}
+    if detail:
+        analysis["detail"] = detail
+    vulnerability["analysis"] = analysis
+    vulnerability["affects"] = [{"ref": ref} for ref in sorted(refs)]
+    return vulnerability
 
 
 def _vex_vulnerability(statement: VexStatement, refs: Iterable[str]) -> JsonValue:
