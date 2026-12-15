@@ -426,6 +426,23 @@ async def _pynix(tmp_path: Path, *arguments: str, **environment: str) -> Complet
     return await anyio.run_process([sys.executable, "-c", script], env=env, cwd=tmp_path, check=False)
 
 
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [("[nix\nbroken\n", "cannot parse"), ('[defaults]\nstor = "daemon"\n', "names no pynix option: stor")],
+    ids=["unparsable", "unknown-option"],
+)
+async def test_a_configuration_file_that_is_wrong_is_one_error_line(tmp_path: Path, text: str, said: str) -> None:
+    config = tmp_path / "config.toml"
+    config.write_text(text)
+    result = await _pynix(tmp_path, "eval", "--expr", "1", PYNIX_CONFIG=str(config))
+    stderr = result.stderr.decode()
+
+    assert result.returncode == 1
+    assert "Traceback" not in stderr
+    assert said in stderr
+    assert stderr.startswith("Error:"), stderr
+
+
 async def test_a_nix_setting_from_the_environment_reaches_an_evaluation(tmp_path: Path) -> None:
     """``PYNIX_NIX_*`` reached ``pynix build`` only (nixidae/nixidae#1055)."""
     result = await _pynix(

@@ -23,7 +23,14 @@ from structlog.typing import EventDict, WrappedLogger
 
 from libpynix._typecheck import no_runtime_type_check
 from pynix._build_monitor import MonitorState, RecordEvent, render
-from pynix._impl.settings import SettingError, command_options, command_verbosity, first_refusal, nix_settings
+from pynix._impl.settings import (
+    ConfigFileError,
+    SettingError,
+    command_options,
+    command_verbosity,
+    first_refusal,
+    nix_settings,
+)
 from pynix._store_layout import StoreLayout
 from pynix._verbosity import DEFAULT_VERBOSITY, VerbosityInput, verbosity_of
 from pynix.target import EvaluationTargetError
@@ -242,7 +249,7 @@ def configured_nix_settings(**flags: str | None) -> dict[str, str]:
     """
     try:
         return nix_settings(huggorm.list_settings(), **flags)
-    except SettingError as exc:
+    except (SettingError, ConfigFileError) as exc:
         error_exit(str(exc))
 
 

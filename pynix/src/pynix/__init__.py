@@ -105,7 +105,15 @@ def _command_of(parser: argparse.ArgumentParser, namespace: argparse.Namespace) 
         else:
             sys.stdout.write(version_line() + "\n")
         raise SystemExit(0)
-    return dispatch(parser, namespace)
+    try:
+        return dispatch(parser, namespace)
+    # A command resolves its defaults as it is built, so a configuration file that does not read, or names an
+    # option pynix lacks, stops it here. The except clause names its classes only when one is raised, which
+    # keeps `_impl.settings` out of a start that succeeds (#123).
+    except (_impl.settings.ConfigFileError, _impl.settings.SettingError) as exc:
+        from pynix._util import error_exit  # noqa: PLC0415 -- see above
+
+        error_exit(str(exc))
 
 
 def parse(argv: Sequence[str]) -> Command:
