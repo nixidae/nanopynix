@@ -11,21 +11,25 @@ The parser never imports this module, so its imports cost nothing at start-up
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 from contextlib import asynccontextmanager
 
 from huggorm import AsyncValue
 
 from pynix._evaluate import JsonValue, base_attr_search, call, evaluate_target
-from pynix._util import huggorm_eval_session, read_only_mode
+from pynix._impl.build import BuildOptions, BuildTargetError, BuiltTarget, StoreUris, build_on_huggorm
+from pynix._util import configured_nix_settings, huggorm_eval_session, read_only_mode
 from pynix.errors import PynixError
 from pynix.target import AutoArgOptions, EvaluationTarget, EvaluationTargetError
 
 __all__ = [
     "AutoArgOptions",
+    "BuildTargetError",
+    "BuiltTarget",
     "EvaluationTarget",
     "EvaluationTargetError",
     "PynixError",
+    "build",
     "evaluate_json",
     "evaluated",
     "evaluated_expression",
@@ -91,3 +95,35 @@ async def evaluate_json(
     async with evaluated(target, store=store, impure=impure, apply=apply, read_only=read_only) as value:
         loaded: JsonValue = json.loads(await value.to_json())
         return loaded
+
+
+async def build(  # noqa: PLR0913 -- keyword-only, one per flag of pynix build that a library caller sets
+    targets: Sequence[EvaluationTarget],
+    *,
+    store: str = DEFAULT_STORE,
+    eval_store: str | None = None,
+    impure: bool = False,
+    keep_going: bool = False,
+    rebuild: bool = False,
+    substituters: str | None = None,
+    trusted_public_keys: str | None = None,
+    print_build_logs: bool = False,
+) -> list[BuiltTarget]:
+    """Build the derivations that *targets* name, as ``pynix build`` builds them.
+
+    Every target builds in one request, so a derivation that two targets name
+    builds once. Each :class:`BuiltTarget` holds the attribute path, the
+    ``.drv`` and the output paths. A failed build raises Nix's error.
+    """
+    if not targets:
+        raise BuildTargetError("there is nothing to build")
+    for target in targets:
+        target.validate(required=True)
+    settings = configured_nix_settings(
+        substituters=substituters,
+        trusted_public_keys=trusted_public_keys,
+        keep_going="true" if keep_going else None,
+    )
+    options = BuildOptions(impure=impure, rebuild=rebuild, print_build_logs=print_build_logs)
+    built, _updates, _copied = await build_on_huggorm(options, targets, settings, StoreUris(store, eval_store))
+    return built
