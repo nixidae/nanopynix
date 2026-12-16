@@ -655,6 +655,10 @@ def _configure(parser: argparse.ArgumentParser, command: type[Command]) -> None:
     if not command.subcommands:
         parser.set_defaults(_command=command)
         return
+    # A group named alone runs only when it defines `run`: `ekn -f app.nix`
+    # evaluates. `None` otherwise, and not unset: a subparser's default replaces
+    # an ancestor's, so `ekn tofu` gets help and not the root's `run`.
+    parser.set_defaults(_command=command if command.run is not Command.run else None)
     sub = parser.add_subparsers(metavar="COMMAND", action=_LazySubParsersAction)
     if not isinstance(sub, _LazySubParsersAction):
         raise TypeError(f"expected _LazySubParsersAction, got {type(sub)}")

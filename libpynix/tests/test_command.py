@@ -279,6 +279,31 @@ def test_a_group_named_with_no_subcommand_prints_its_help_and_stops() -> None:
     assert raised.value.code == 0
 
 
+class Runnable(Command):
+    """A group that also runs when named alone, as ``ekn -f app.nix`` does."""
+
+    value: str | None = opt(None, help="A value.")
+    subcommands = (Leaf, group("inner", help="An inner group.", subcommands=[Leaf]))
+
+    async def run(self) -> None:
+        return None
+
+
+def test_a_group_that_defines_run_runs_when_named_alone() -> None:
+    command = parse(Runnable, "--value", "x")
+    assert isinstance(command, Runnable)
+    assert command.value == "x"
+    assert isinstance(parse(Runnable, "leaf"), Leaf)
+
+
+def test_a_group_without_run_under_one_with_it_still_prints_help() -> None:
+    """The inner group's default replaces the root's: ``ekn tofu`` is help, not ``ekn``'s own run."""
+    parser = build_parser(Runnable)
+    with pytest.raises(SystemExit) as raised:
+        dispatch(parser, parser.parse_args(["inner"]))
+    assert raised.value.code == 0
+
+
 def test_the_help_of_a_subcommand_is_the_first_line_of_its_docstring() -> None:
     mounted = group("root", help="Root.", subcommands=[Leaf])
     assert "A leaf command." in build_parser(mounted).format_help()
