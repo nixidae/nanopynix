@@ -369,9 +369,12 @@ let
     )
   ) huggorm.lanes;
 
+  # `stable` and `latest` mean what the nixpkgs pin's `nixVersions` calls
+  # them; huggorm's `lib.aliases` name each one's lane. The defaults below
+  # are `latest`, huggorm's `defaultLane`.
   nanopynixVersions = lanes // {
-    stable = lanes.${huggorm.lib.defaultLane};
-    latest = lanes.${huggorm.lib.defaultLane};
+    stable = lanes.${huggorm.lib.aliases.stable};
+    latest = lanes.${huggorm.lib.aliases.latest};
   };
 
   # Per-version test runners, exposed individually as `nanopynix-tests-<name>`
@@ -484,7 +487,7 @@ lib.throwIf (unlistedVariants != [ ])
       # `pytest-agent` is built in this repository's `pythonSet`. A
       # consumer venv names it in its own spec (`pytest-agent = [ ];`)
       # instead: a package of one builders set does not resolve in another.
-      inherit (nanopynixVersions.stable)
+      inherit (nanopynixVersions.latest)
         pynix
         pynix-lsp
         libpynix
@@ -492,19 +495,19 @@ lib.throwIf (unlistedVariants != [ ])
         huggorm-bindings
         ;
       inherit tofuCoreSchemaTool storeExecTool;
-      default = nanopynixVersions.stable.pynix;
+      default = nanopynixVersions.latest.pynix;
     };
     lib = {
       # `pythonSetWith` seeds the set from the consumer's pyproject.toml too,
       # the only point at which a nixpkgs package can enter.
-      inherit (nanopynixVersions.stable) pythonSet pythonSetWith;
+      inherit (nanopynixVersions.latest) pythonSet pythonSetWith;
       # Its `caBundle` wrapper lets a program that initialises OpenSSL at
       # import start in a build sandbox, which has no trust store. Issue #62.
       inherit mkApp;
     };
     nixosModules = { };
     easykubenixModules = { };
-    docs.default = nanopynixVersions.stable.nanopynix-docs;
+    docs.default = nanopynixVersions.latest.nanopynix-docs;
 
     # Not public: the names may change without notice.
     internal = {
@@ -523,16 +526,16 @@ lib.throwIf (unlistedVariants != [ ])
       # nix build --file . internal.linuxBuilder.manifest
       linuxBuilder = import ./nix/linux-builder {
         inherit pkgs sources;
-        inherit (nanopynixVersions.stable) pynix;
+        inherit (nanopynixVersions.latest) pynix;
       };
-      inherit (nanopynixVersions.stable)
+      inherit (nanopynixVersions.latest)
         pynixDevEnv
         pynixNonEditableDevEnv
         nonEditableShell
         ;
     };
 
-    inherit (nanopynixVersions.stable) shell checks;
+    inherit (nanopynixVersions.latest) shell checks;
 
     # The workflows that run the tests. nixidae renders each one to
     # `.github/workflows/nanopynix-<name>.yml`. They read this repository
