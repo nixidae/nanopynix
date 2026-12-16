@@ -177,7 +177,7 @@ let
     assert lib.assertMsg (lib.versionAtLeast lane.version supportedNixFloor)
       "huggorm's lane ${name} is Nix ${lane.version}, below supportedNixFloor ${supportedNixFloor}.";
     lane.overrideScope (
-      final: _prev:
+      final: prev:
       let
         # `pythonBase` unchanged. Our own projects are pyproject.nix
         # builders packages in `pythonSet` below, and the one per-version
@@ -238,43 +238,19 @@ let
             # Composed *over* ours, so it can also replace one of them.
             overlay ? (_final: _prev: { }),
           }:
-          ps.mkPythonSet {
+          # huggorm's set for this lane, which lifts huggorm, its bindings and
+          # its stubs. `argparse-manpage` renders an application's manual
+          # pages (nix/man-pages.nix).
+          prev.pythonSetWith {
             inherit python;
-            # Sourced from nixpkgs: the build systems, plus the whole
-            # third-party runtime closure, plus our own native extension.
-            # `python.pkgs` already resolved every one of those names, so
-            # the roots are just the propagated inputs nixpkgs computed --
-            # no second hand-written dependency list to fall out of date.
-            # `huggorm` is the library over the bindings, for a consumer
-            # that moves off nanopynix one module at a time.
-            # `huggorm-generated` carries the bindings' stubs, for a type
-            # gate's venv, and `argparse-manpage` renders an application's
-            # manual pages (nix/man-pages.nix).
-            nixpkgsRoots = [
-              final.huggorm-bindings
-              final.huggorm
-              final.huggorm-generated
-              python.pkgs.argparse-manpage
-            ]
-            ++ ps.nixpkgsRootsFor {
-              inherit python;
-              # `completion-spike` is not one of `pyPackages`: it is a
-              # nixpkgs `buildPythonApplication`, and it runs its own
-              # tests in its own build. Its *declarations* are read here
-              # anyway, so that `cyclopts` and `pexpect` reach this set
-              # and the type gate can see the tree. Reading the
-              # pyproject.toml is all `nixpkgsRootsFor` does, so this
-              # adds no second package.
-              projectRoots = final.pyPackages.projectRoots ++ [ ./completion-spike ] ++ projectRoots;
-              # nixpkgs Python packages, but this scope's own -- lifted
-              # in as roots above rather than looked up by name.
-              exclude = [
-                "huggorm-bindings"
-                "huggorm"
-                "huggorm-generated"
-                "argparse-manpage"
-              ];
-            };
+            nixpkgsRoots = [ python.pkgs.argparse-manpage ];
+            # `completion-spike` is not one of `pyPackages`: it is a nixpkgs
+            # `buildPythonApplication`, and it runs its own tests in its own
+            # build. Its *declarations* are read here anyway, so that
+            # `cyclopts` and `pexpect` reach this set and the type gate can
+            # see the tree. Reading the pyproject.toml is all
+            # `nixpkgsRootsFor` does, so this adds no second package.
+            projectRoots = final.pyPackages.projectRoots ++ [ ./completion-spike ] ++ projectRoots;
             overlay = lib.composeExtensions final.pyPackages.built overlay;
           };
 
