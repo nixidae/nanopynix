@@ -60,6 +60,7 @@ from pynix._util import (
     print_json,
     report_and_exit,
 )
+from pynix._verbosity import VerbosityInput
 from pynix.build import Build
 from pynix.target import (
     AutoArgOptions,
@@ -330,8 +331,40 @@ async def _build_target(  # noqa: PLR0913 -- keyword-only, one per build option;
             await build.state.forget_file(path)
 
 
+@dataclass(frozen=True, kw_only=True)
+class BuildOptions:
+    """What a build on huggorm does with its targets, apart from the stores it uses.
+
+    ``pynix build`` reads these from its flags (:meth:`of`); a library caller
+    builds one (:func:`pynix.api.build`).
+    """
+
+    impure: bool = False
+    rebuild: bool = False
+    update_fod: bool = False
+    dry_run: bool = False
+    print_build_logs: bool = False
+    verbosity: VerbosityInput | None = None
+    nom: bool = False
+    #: A store URI to copy the closure of the outputs into.
+    copy: str | None = None
+
+    @classmethod
+    def of(cls, command: Build) -> BuildOptions:
+        return cls(
+            impure=command.impure,
+            rebuild=command.rebuild,
+            update_fod=command.update_fod,
+            dry_run=command.dry_run,
+            print_build_logs=command.print_build_logs,
+            verbosity=command.verbosity,
+            nom=command.nom,
+            copy=command.copy,
+        )
+
+
 @dataclass(frozen=True)
-class _StoreUris:
+class StoreUris:
     """Where a build runs, where it evaluates, and where its outputs go when it succeeds."""
 
     build: str
@@ -339,31 +372,31 @@ class _StoreUris:
     copy_back: str | None = None
 
 
-async def _build_on_huggorm(
-    command: Build,
+async def build_on_huggorm(
+    options: BuildOptions,
     targets: Sequence[EvaluationTarget],
     settings: dict[str, str],
-    uris: _StoreUris,
+    uris: StoreUris,
     *,
     before_build: Callable[[AsyncStore, Sequence[str]], Awaitable[None]] | None = None,
 ) -> tuple[list[BuiltTarget], int, dict[str, Any] | None]:
-    monitor = MonitorState(started=time.monotonic(), print_build_logs=command.print_build_logs) if command.nom else None
+    monitor = MonitorState(started=time.monotonic(), print_build_logs=options.print_build_logs) if options.nom else None
     async with huggorm_build_session(
         uris.build,
         eval_store_uri=uris.evaluation,
         settings=settings,
-        verbosity=command.verbosity,
-        print_build_logs=command.print_build_logs,
+        verbosity=options.verbosity,
+        print_build_logs=options.print_build_logs,
         monitor=monitor,
-        pure=targets[0].pure(impure=command.impure),
+        pure=targets[0].pure(impure=options.impure),
     ) as (session, build_store, eval_store, state):
         logger.info("pynix build evaluating target")
         built, updates = await _build_target(
             targets,
             BuildSession(session, build_store, eval_store, state, before_build),
-            update_fod=command.update_fod,
-            dry_run=command.dry_run,
-            mode=_build_mode(command),
+            update_fod=options.update_fod,
+            dry_run=options.dry_run,
+            mode=_build_mode(rebuild=options.rebuild),
             monitor=monitor,
         )
         logger.info("pynix build finished")
@@ -371,8 +404,8 @@ async def _build_on_huggorm(
         if uris.copy_back is not None and outputs:
             await _copy_outputs(build_store, session.store(uris.copy_back), outputs, uris.copy_back)
         copied = None
-        if command.copy is not None and outputs:
-            copied = await _copy_outputs(build_store, session.store(command.copy), outputs, command.copy)
+        if options.copy is not None and outputs:
+            copied = await _copy_outputs(build_store, session.store(options.copy), outputs, options.copy)
     return built, updates, copied
 
 
@@ -500,9 +533,9 @@ async def run_build(command: Build) -> None:
     _print_result(command, built, updates, copied)
 
 
-def _build_mode(command: Build) -> huggorm.BuildMode:
+def _build_mode(*, rebuild: bool) -> huggorm.BuildMode:
     """``bmCheck`` for ``--rebuild``, as ``nix build`` sets it (``build.cc:118``)."""
-    return huggorm.BuildMode.CHECK if command.rebuild else huggorm.BuildMode.NORMAL
+    return huggorm.BuildMode.CHECK if rebuild else huggorm.BuildMode.NORMAL
 
 
 def _refuse_a_dry_run_elsewhere(command: Build, *, elsewhere: bool) -> None:
@@ -580,7 +613,9 @@ async def _build_where_asked(  # noqa: PLR0913 -- the resolved choice of each bu
         return await _build_on_linux_builder(command, targets, settings, guest)
     if snapshot is not None:
         return await _build_on_darwin_builder(command, targets, settings, snapshot)
-    return await _build_on_huggorm(command, targets, settings, _StoreUris(command.store, command.eval_store))
+    return await build_on_huggorm(
+        BuildOptions.of(command), targets, settings, StoreUris(command.store, command.eval_store)
+    )
 
 
 async def _build_namespaced(
@@ -619,7 +654,7 @@ async def _build_namespaced(
                 BuildSession(session, build_store, eval_store, state),
                 update_fod=command.update_fod,
                 dry_run=command.dry_run,
-                mode=_build_mode(command),
+                mode=_build_mode(rebuild=command.rebuild),
                 monitor=monitor,
             )
             logger.info("pynix build finished")
@@ -645,12 +680,12 @@ async def _build_on_linux_builder(
     so that copy only registers them.
     """
     async with linux_builder(guest) as vm:
-        uris = _StoreUris(
+        uris = StoreUris(
             vm.store,
             command.eval_store or _HOST_STORE_URI,
             _HOST_STORE_URI if command.copy_back else None,
         )
-        return await _build_on_huggorm(command, targets, settings, uris)
+        return await build_on_huggorm(BuildOptions.of(command), targets, settings, uris)
 
 
 async def _build_on_darwin_builder(
@@ -664,12 +699,12 @@ async def _build_on_darwin_builder(
     those paths over virtiofs.
     """
     async with darwin_builder(snapshot) as vm:
-        uris = _StoreUris(
+        uris = StoreUris(
             vm.store,
             command.eval_store or _HOST_STORE_URI,
             _HOST_STORE_URI if command.copy_back else None,
         )
-        return await _build_on_huggorm(command, targets, settings, uris, before_build=vm.register)
+        return await build_on_huggorm(BuildOptions.of(command), targets, settings, uris, before_build=vm.register)
 
 
 def _resolve_darwin_builder(command: Build, *, namespaced: bool, linux: bool) -> str | None:
