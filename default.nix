@@ -89,7 +89,7 @@ let
       # so it takes the fork, and this set builds it anyway (above).
       traitlets = pyPrev.traitlets.override { inherit (pyPrev) argcomplete; };
 
-      kr8s = pySelf.callPackage ./nix/kr8s.nix { src = sources.kr8s; };
+      kr8s = pySelf.callPackage "${sources.kappy}/nix/kr8s.nix" { src = sources.kr8s; };
 
       deferimport = pySelf.callPackage "${sources.deferimport}/nix/python-package.nix" { };
 
