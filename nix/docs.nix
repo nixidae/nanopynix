@@ -4,7 +4,7 @@
   pythonSet,
 }:
 callPackage ./shared/sphinx-site.nix { } {
-  name = "nanopynix";
+  name = "pynix";
   root = ../.;
   # Built, not editable: this is a buildable artifact, so its inputs have to
   # come from the store. `pynix` here is the *library* out of the package set,

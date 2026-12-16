@@ -28,7 +28,7 @@ from sphinx_shared import (  # noqa: E402 -- sys.path must be extended first
     templates_path as templates_path,
 )
 
-project = "nanopynix"
+project = "pynix"
 copyright = "2025, Carl Andersson"  # noqa: A001 -- Sphinx conf variable, not the Python builtin
 
 

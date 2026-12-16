@@ -1,8 +1,8 @@
-# Where every dependency of nanopynix lives: nixidae
+# Where every dependency of pynix lives: nixidae
 # (https://github.com/nixidae/nixidae), the repository this one is exported
-# from. Work on nanopynix happens there.
+# from. Work on pynix happens there.
 #
-# Inside nixidae this directory is `<nixidae>/nanopynix`, and nixidae's own
+# Inside nixidae this directory is `<nixidae>/pynix`, and nixidae's own
 # nix/wire.nix answers. On its own, `flake.lock` names the nixidae commit to
 # build against, and this tree takes the place of its copy there: what git
 # tracks of it, as a store path named `source`, the way nixidae copies each
@@ -26,4 +26,4 @@ in
 if inNixidae then
   import ../../nix/wire.nix { }
 else
-  import "${nixidae}/nix/wire.nix" { overrides.nanopynix = self; }
+  import "${nixidae}/nix/wire.nix" { overrides.pynix = self; }
