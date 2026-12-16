@@ -5,7 +5,7 @@ description: Run Nix through the pynix CLI instead of the nix CLI -- eval, build
 
 # pynix
 
-`pynix` is nanopynix's Nix CLI: libnix in-process, results as JSON on stdout.
+`pynix` is a Nix CLI in Python: libnix in-process, results as JSON on stdout.
 Use it in place of `nix` for every command it has. Agent use is the dogfood:
 a gap or a bug found here is a pynix issue, not a reason to drop it quietly.
 
@@ -96,7 +96,7 @@ missing from `pynix --help`, or a flag its `--help` lacks.
 Before falling back, or after a pynix failure that
 nix does not share, search `gh issue list -R nixidae/nixidae --search "pynix ..."`.
 If no issue covers it, file one in nixidae/nixidae with label
-`source: nanopynix`: the command, the nix command that works, the stderr log.
+`source: pynix`: the command, the nix command that works, the stderr log.
 
 ## Configuration
 
