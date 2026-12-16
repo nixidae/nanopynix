@@ -203,6 +203,7 @@ let
             python
             ;
           root = ./.;
+          external.pytest-agent = (import sources.pytest-agent { inherit pkgs sources; }).lib.projectRoot;
           # The linked Nix version, so two builds of the same source
           # against different Nix components are distinguishable.
           inherit (final) version;

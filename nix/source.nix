@@ -69,7 +69,6 @@ let
     "nix"
     "pynix"
     "pynix-lsp"
-    "pytest-agent"
     "scripts"
     "test-support"
     "tests"

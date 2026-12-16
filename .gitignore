@@ -24,7 +24,6 @@
 !/pynix/
 !/pynix-lsp/
 !/pyproject.toml
-!/pytest-agent/
 !/pytest.ini
 !/ruff-strict.toml
 !/ruff.toml

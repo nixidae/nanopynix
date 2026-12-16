@@ -52,7 +52,6 @@ _TYPED_PROJECTS = (
     "pynix-lsp",
     "completion-spike",
     "nanopynix-testing",
-    "pytest-agent",
     "test-support",
 )
 _GATES: tuple[tuple[str, tuple[str, ...], str], ...] = (

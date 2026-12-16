@@ -12,6 +12,8 @@
   ps,
   python,
   root,
+  # Projects of other sources, by name: each one's project directory.
+  external ? { },
   # The linked Nix version, appended as a PEP 440 local segment to every
   # project here that reaches huggorm-bindings -- see `nixLinked` below.
   version,
@@ -19,13 +21,13 @@
 
 let
   projectSource =
-    dir:
-    ps.projectSource {
-      src = root + "/${dir}";
+    name: opts:
+    external.${name} or (ps.projectSource {
+      src = root + "/${dirOf name opts}";
       # A store name holds no `/`, and `dir` may be nested -- see `dirOf`
       # below.
-      name = "${lib.replaceStrings [ "/" ] [ "-" ] dir}-source";
-    };
+      name = "${lib.replaceStrings [ "/" ] [ "-" ] (dirOf name opts)}-source";
+    });
 
   # Every project that reaches huggorm-bindings is built against one specific
   # Nix version's C++ components
@@ -121,11 +123,13 @@ let
     test-support = { };
     # The beartype hook that every suite loads first.
     nanopynix-testing = { };
-    # In the set so the dev shell can install it editable -- pytest-agent is
-    # developed here alongside everything else. Deliberately *not* in the
-    # test runner's venv: it auto-activates on import and would start writing
+    # Its own source, in `external`; not editable here, as its project
+    # directory is a store path. Deliberately *not* in the test runner's
+    # venv: it auto-activates on import and would start writing
     # `.pytest-agent/` run directories from CI.
-    pytest-agent = { };
+    pytest-agent = {
+      editable = false;
+    };
   };
 
   # Where a project's source is, relative to the repository. The attribute
@@ -161,7 +165,9 @@ in
 
   # The project directories, for `nixpkgsRootsFor`. Derived from `projects`
   # rather than written out again, so adding a project is one edit.
-  projectRoots = lib.mapAttrsToList (name: opts: root + "/${dirOf name opts}") projects;
+  projectRoots = lib.mapAttrsToList (
+    name: opts: external.${name} or (root + "/${dirOf name opts}")
+  ) projects;
 
   # The overlay: every project built normally.
   built =
@@ -170,7 +176,7 @@ in
       name: opts:
       (if name == "pynix" then withScanner else lib.id) (
         pySelf.callPackage (ps.mkProject {
-          projectRoot = projectSource (dirOf name opts);
+          projectRoot = projectSource name opts;
           inherit python;
           extra = extraFor.${name} pySelf;
         }) { }

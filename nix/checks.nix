@@ -8,13 +8,6 @@
 # One derivation each rather than one that runs all of them, so a failing run
 # names the gate that failed, and so the cheap ones still report when zuban
 # is the slow one.
-#
-# `pytest-agent` is a gate here that runs tests rather than a static tool,
-# because nothing else would run them. It carries its own pytest
-# configuration, and the repository's own test runner (nix/tests.nix)
-# collects what `testpaths` in the repository `pytest.ini` names, so a suite
-# that nobody names runs nowhere. It is the plugin that every other suite
-# here reports through, so a defect in it reaches every job.
 {
   lib,
   runCommand,
@@ -63,7 +56,6 @@ let
       # than `ruff check .` in the dev shell reads.
       ../pynix-lsp
       ../completion-spike
-      ../pytest-agent
       ../test-support
       ../nanopynix-testing
       ../tests
@@ -122,16 +114,7 @@ let
     pexpect = [ ];
   };
 
-  # A second venv, holding this one project. This one must also be an installed
-  # `pytest-agent` rather than a `pythonpath` entry: the suite asks
-  # `plugin_registered_via_entry_points()` to decide whether to pass `-p
-  # pytest_agent.plugin` to each inner pytest, and that question only has the
-  # right answer when the distribution metadata is really there.
-  pytestAgentEnv = pythonSet.mkVirtualEnv "pytest-agent-test-env" {
-    pytest-agent = [ "test" ];
-  };
-
-  # And a third. `test-support` holds the helpers that every suite here shares
+  # And a second. `test-support` holds the helpers that every suite here shares
   # and that name no Nix concept, so its own suite must not reach anything that
   # does: a venv with huggorm in it would let a helper grow a dependency on
   # the engine and nothing would report it. That is the rule this project
@@ -181,7 +164,6 @@ let
     "pynix-lsp"
     "completion-spike"
     "nanopynix-testing"
-    "pytest-agent"
     "test-support"
   ];
 
@@ -281,23 +263,6 @@ in
         EOF
         touch "$out"
       '';
-
-  # The plugin every other suite in this repository reports through, gated for
-  # the first time. See this file's header.
-  #
-  # `tests`, spelled out, for the same reason as the gate above it.
-  #
-  # `-p no:cacheprovider` for the read-only store path, and
-  # `PYTEST_AGENT_NO_AUTODETECT=1` because the plugin activates itself when it
-  # finds an agent-harness variable in the environment. Without it, this suite
-  # would run in agent mode when a developer builds the gate from a Claude
-  # Code session and in plain mode in CI -- two different runs from one
-  # command. The inner sessions that the tests start are unaffected: they get
-  # a cleaned environment from the suite's own autouse fixture.
-  pytest-agent = mkCheck "pytest-agent" [ pytestAgentEnv ] ''
-    export PYTEST_AGENT_NO_AUTODETECT=1
-    python -m pytest -p no:cacheprovider pytest-agent/tests
-  '';
 
   # The CLI layer of issue #222. The directory and not `libpynix/tests`: this
   # project carries its own `pytest.ini`, and pointing pytest at the project
