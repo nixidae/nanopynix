@@ -30,6 +30,7 @@
   nix,
   man,
   completionSpike,
+  completionRenderer,
 }:
 let
   # Only the trees the gates read, and not the whole repository of
@@ -73,19 +74,9 @@ let
       # `check-shell` below. `writeShellApplication` shellchecks only the
       # scripts that it generates, and none of these is one of those.
       ../scripts
-      # The renderer of the completion scripts. `nix/mk-app.nix` runs it inside
-      # each application build, and `checks.completions` runs it as well: the
-      # dev-shell branch of its `scripts` fixture renders the three scripts
-      # rather than reading them out of a store path, and
-      # `test_the_renderer_writes_where_it_is_told` states the arguments it
-      # takes. Absent from this list the file is not in the source, and Python
-      # answers a missing script with exit status 2 and no message at all.
-      #
-      # It also brings the file into `check-lint` and `check-format`.
-      ../nix/render-completions.py
-      # The renderer of the manual pages. `nix/mk-app.nix` runs it inside
-      # each application build that asks for pages, with the same reason and
-      # the same two gates as the entry above it.
+      # The renderer of the manual pages. `nix/man-pages.nix` runs it inside
+      # the application build. In this list it reaches `check-lint` and
+      # `check-format`.
       ../nix/render-manpages.py
       # Tracked, and therefore in scope, although it holds one module and no
       # project of its own. With it the gate reads 259 Python files, which is
@@ -171,7 +162,7 @@ let
   # the *installed* application, which the gate names by its store path, and a
   # second `pynix` on the search path would make the answer ambiguous.
   #
-  # `libpynix` is in it for `argcomplete` alone. `nix/render-completions.py`
+  # `libpynix` is in it for `argcomplete` alone. nixvenv's `render-completions.py`
   # imports `argcomplete.shell_integration`, and
   # `test_the_renderer_writes_where_it_is_told` runs that script with this
   # interpreter. `libpynix` names `argcomplete` and names nothing else, and it
@@ -379,6 +370,7 @@ in
       ''
         unset SHELL
         export PYNIX_INSTALLED_PREFIX="${pynix}"
+        export PYNIX_COMPLETION_RENDERER="${completionRenderer}"
         export TERMINFO_DIRS="${ncurses}/share/terminfo"
         # **`nix` is here as a baseline, and not as a tool.**
         # `tests/test_nix_equivalence.py` asks `nix` what it would offer, through

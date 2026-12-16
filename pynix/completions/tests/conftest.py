@@ -8,7 +8,7 @@ this suite the store path of the application and the suite reads `share/` out
 of it.
 
 A run in the dev shell has no such path. It renders the same three scripts with
-`nix/render-completions.py`, which is the script the build itself runs, so a
+nixvenv's `render-completions.py`, which is the script the build itself runs, so a
 developer sees the same answers without building anything. What that run cannot
 see is a fault in the *installation* -- a wrong path under `share/`, or a file
 `installShellCompletion` never wrote -- and `installed_prefix` says so where the
@@ -42,11 +42,9 @@ INSTALLED_PATHS = {
     "zsh": "share/zsh/site-functions/_pynix",
 }
 
-#: The repository root, three directories above the one this file is in.
-REPO_ROOT = Path(__file__).resolve().parents[3]
-
 #: The renderer that the build runs, for a run that has no built package.
-RENDERER = REPO_ROOT / "nix" / "render-completions.py"
+#: The dev shell and `checks.completions` set it to nixvenv's script.
+RENDERER_VARIABLE = "PYNIX_COMPLETION_RENDERER"
 
 #: Seconds of silence that end the one read of a session that cannot wait for
 #: a marker. `ShellSession.__init__` makes that read, to clear what the setup
@@ -62,7 +60,7 @@ SETTLE = 0.4
 
 @pytest.fixture(scope="session")
 def renderer() -> Path:
-    """The renderer that `nix/mk-app.nix` runs.
+    """The renderer that nixvenv's `mkApp` runs.
 
     A fixture and not an import. `test_installed_scripts.py` needs the same
     path, and `from conftest import RENDERER` is a real import of a module
@@ -70,7 +68,10 @@ def renderer() -> Path:
     the wrong `conftest.py` of the several in this repository, and reports it
     as unknown.
     """
-    return RENDERER
+    path = os.environ.get(RENDERER_VARIABLE)
+    if not path:
+        pytest.fail(f"{RENDERER_VARIABLE} is not set: run in the dev shell or the gate")
+    return Path(path)
 
 
 @pytest.fixture(scope="session")
@@ -99,7 +100,7 @@ def pynix_bin(installed_prefix: Path | None) -> str:
 
 
 @pytest.fixture(scope="session")
-def scripts(installed_prefix: Path | None, tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+def scripts(installed_prefix: Path | None, renderer: Path, tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     """One completion script for each shell, keyed by the name of the shell."""
     if installed_prefix is not None:
         found = {shell: installed_prefix / tail for shell, tail in INSTALLED_PATHS.items()}
@@ -108,7 +109,7 @@ def scripts(installed_prefix: Path | None, tmp_path_factory: pytest.TempPathFact
                 pytest.fail(f"the build installed no {shell} completion at {path}")
         return found
     directory = tmp_path_factory.mktemp("rendered")
-    # The renderer that nix/mk-app.nix runs, with the arguments it passes.
+    # The renderer that nixvenv's mkApp runs, with the arguments it passes.
     #
     # **Two arguments, and not three.** clypi needed a display name between
     # the program and the directory, and issue #214 removed it along with
@@ -122,8 +123,8 @@ def scripts(installed_prefix: Path | None, tmp_path_factory: pytest.TempPathFact
     # takes the branch above. `test_the_renderer_writes_where_it_is_told`
     # states the argument count now, so a third one fails a test rather than
     # emptying a suite.
-    subprocess.run(  # noqa: S603 -- this interpreter, and a path from this file
-        [sys.executable, str(RENDERER), "pynix", str(directory)],
+    subprocess.run(  # noqa: S603 -- this interpreter, and a path from the `renderer` fixture
+        [sys.executable, str(renderer), "pynix", str(directory)],
         check=True,
         capture_output=True,
     )
@@ -205,7 +206,7 @@ def session_env(pynix_bin: str, home: Path) -> dict[str, str]:
 
     **`SHELL` is not in it, and that is the point.** clypi resolves a
     completion through `Path(os.environ["SHELL"]).name` and raises when the
-    variable is missing. `nix/render-completions.py` puts the right name into
+    variable is missing. nixvenv's `render-completions.py` puts the right name into
     each callback instead, so every answer here proves that correction is still
     applied.
     """

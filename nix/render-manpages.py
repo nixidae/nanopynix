@@ -1,6 +1,6 @@
 """Write the manual pages of ``pynix``.
 
-``nix/mk-app.nix`` runs this against the venv of an application, and
+``nix/man-pages.nix`` runs this against the venv of an application, and
 ``installManPage`` puts what it writes under ``share/man/``. A shell finds
 the pages when the package is installed, and so does ``whatis``. Issue #233:
 fish describes a command name through ``whatis``, and no package here
@@ -15,7 +15,7 @@ its ``--help`` shows, plus the EXAMPLES section of the root page.
 
 **The EXAMPLES section lives beside the project, in ``pynix/man/``.**
 ``${./render-manpages.py}`` reaches the store as one file, so a path beside
-this script would not resolve. ``mk-app.nix`` passes the snippet as the
+this script would not resolve. ``man-pages.nix`` passes the snippet as the
 second argument instead.
 
 **The lazy subparsers need one pre-pass.** ``libpynix`` builds each child
@@ -34,7 +34,7 @@ guards the text shape that wrapping produces out of a quoted word: a line
 that starts with an apostrophe.
 
 **``argparse-manpage`` is in a build-time venv only** (``manVenv`` in
-``nix/mk-app.nix``). The closure of the application does not grow, and
+``nix/man-pages.nix``). The closure of the application does not grow, and
 ``libpynix`` keeps its one dependency.
 """
 

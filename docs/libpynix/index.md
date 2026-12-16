@@ -125,7 +125,7 @@ a corner. Issue #221.
 
 ## Install the completion scripts
 
-`nix/mk-app.nix` in this repository renders and installs the scripts for
+nixvenv's `mkApp` (`mk-app.nix` in nixvenv) renders and installs the scripts for
 `bash`, `zsh` and `fish`. Pass `completions = true`:
 
 ```nix
@@ -138,7 +138,7 @@ mkApp {
 
 Nothing is read out of the command tree to do it. The script is the same for
 every argcomplete program: it exports the variables the protocol names and
-calls the program back on file descriptor 8. `nix/render-completions.py` says
+calls the program back on file descriptor 8. nixvenv's `render-completions.py` says
 where the script comes from, and `easykubenix` consumes the same function.
 
 ## Keep the start cheap

@@ -15,6 +15,7 @@
   cachix,
   statix,
   suiteRuntime,
+  completionRenderer,
 }:
 let
   # Reuses virtual-env.nix's venv rather than assembling a second one.
@@ -39,6 +40,9 @@ mkShell {
     # none at all. Appended, so a terminal emulator that already named a
     # directory keeps it.
     export TERMINFO_DIRS="''${TERMINFO_DIRS:+$TERMINFO_DIRS:}${ncurses}/share/terminfo"
+    # The script nixvenv's `mkApp` renders completions with. pynix's
+    # completion suite runs it when no built application is named.
+    export PYNIX_COMPLETION_RENDERER="${completionRenderer}"
   '';
 
   # `suiteRuntime` is the list that `nix/tests.nix` also takes, so a tool

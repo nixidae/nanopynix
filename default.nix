@@ -149,13 +149,11 @@ let
   # its own build -- see nix/completion-spike.nix.
   completionSpike = pythonBase.pkgs.callPackage ./nix/completion-spike.nix { };
 
-  # This repo's seam onto pyproject.nix's builders: `ps` builds package sets
-  # (nixvenv's python-set.nix), `mkApp` turns one of their packages into a
-  # release application (nix/mk-app.nix).
-  inherit ((import sources.nixvenv { inherit pkgs sources; }).lib) ps;
-  mkApp = pkgs.callPackage ./nix/mk-app.nix {
-    pyprojectUtil = pkgs.callPackage pyproject-nix.build.util { };
-  };
+  # This repo's seam onto pyproject.nix's builders, both nixvenv's: `ps`
+  # builds package sets, `mkApp` turns one of their packages into a release
+  # application.
+  inherit ((import sources.nixvenv { inherit pkgs sources; }).lib) ps mkApp completionRenderer;
+  manPages = pkgs.callPackage ./nix/man-pages.nix { };
 
   # **The oldest Nix that this repository supports.** huggorm's `lanes`
   # name the versions, and evaluation fails if one is older than this.
@@ -251,7 +249,7 @@ let
             # that moves off nanopynix one module at a time.
             # `huggorm-generated` carries the bindings' stubs, for a type
             # gate's venv, and `argparse-manpage` renders an application's
-            # manual pages (nix/mk-app.nix).
+            # manual pages (nix/man-pages.nix).
             nixpkgsRoots = [
               final.huggorm-bindings
               final.huggorm
@@ -326,8 +324,13 @@ let
           pathInputs = storeExecTools;
           completions = true;
           # Manual pages, rendered from the parser at build time. Issue #233.
-          manPages = true;
-          manExamples = ./pynix/man/examples.roff;
+          extraPaths = [
+            (manPages {
+              name = "pynix";
+              inherit (final) pythonSet;
+              examples = ./pynix/man/examples.roff;
+            })
+          ];
           skill = ./pynix/skill/pynix;
         };
         # The language server, as a release application of its own.
@@ -351,9 +354,11 @@ let
           ++ storeExecTools;
         };
         shell = final.callPackage ./nix/shell.nix {
+          inherit completionRenderer;
           pythonSet = final.editablePythonSet;
         };
         nonEditableShell = final.callPackage ./nix/shell.nix {
+          inherit completionRenderer;
           inherit (final) pythonSet;
         };
         # A live, editable-install `pynix`/`ekn` env (no devtools --
@@ -373,7 +378,7 @@ let
         # run names the gate. `flake.nix` puts it under `checks`; the
         # `packages` filter drops it, which is what we want.
         checks = final.callPackage ./nix/checks.nix {
-          inherit completionSpike;
+          inherit completionSpike completionRenderer;
         };
 
         # What the suite needs on PATH, shared by the packaged runner and
