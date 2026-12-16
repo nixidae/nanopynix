@@ -23,6 +23,7 @@
 !/nix/
 !/pynix/
 !/pynix-lsp/
+!/pynix-review/
 !/pyproject.toml
 !/pytest.ini
 !/ruff-strict.toml

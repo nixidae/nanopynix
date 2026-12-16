@@ -473,6 +473,10 @@ let
     inherit tests;
   };
 
+  # What a nixpkgs change rebuilds, for a review bot. On huggorm's set, not
+  # on pynix's: it imports no pynix project.
+  pynix-review = import ./pynix-review { inherit sources system pkgs; };
+
 in
 lib.throwIf (unlistedVariants != [ ])
   ''
@@ -495,8 +499,11 @@ lib.throwIf (unlistedVariants != [ ])
         huggorm-bindings
         ;
       inherit tofuCoreSchemaTool storeExecTool;
+      pynix-review = pynix-review.packages.default;
       default = nanopynixVersions.latest.pynix;
     };
+    # Its own packages, checks, docs and shell: `pynix-review/default.nix`.
+    inherit pynix-review;
     lib = {
       # `pythonSetWith` seeds the set from the consumer's pyproject.toml too,
       # the only point at which a nixpkgs package can enter.
@@ -549,6 +556,7 @@ lib.throwIf (unlistedVariants != [ ])
         commit = import ./ci/workflows/commit.nix { inherit repo; };
         schedule = import ./ci/workflows/schedule.nix { inherit repo; };
         experiment = import ./ci/workflows/experiment.nix { inherit repo; };
+        review-tests = import ./pynix-review/ci/workflows/tests.nix;
       };
 
     # One scope per huggorm lane, plus `stable` and `latest`, which this file
