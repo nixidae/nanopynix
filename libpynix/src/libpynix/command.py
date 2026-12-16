@@ -279,7 +279,13 @@ def _declared_default(spec: Spec, annotation: Any) -> Any:
 
 
 def _unwrapped(annotation: Any) -> Any:
-    """*annotation* with `| None` taken off."""
+    """*annotation* with `| None` and a `type X = ...` alias taken off.
+
+    `get_origin` says nothing about what an alias stands for, so ekn's
+    `type LogLevel = Literal[...]` got no `choices` without the first branch.
+    """
+    if isinstance(annotation, typing.TypeAliasType):
+        return _unwrapped(annotation.__value__)
     if typing.get_origin(annotation) in {typing.Union, types.UnionType}:
         parts = [part for part in typing.get_args(annotation) if part is not type(None)]
         if len(parts) == 1:

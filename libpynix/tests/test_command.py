@@ -404,6 +404,22 @@ def test_a_literal_becomes_the_set_of_words_the_parser_checks() -> None:
         parser.parse_args(["one", "--style", "yaml13"])
 
 
+type Level = Literal["info", "debug"]
+
+
+def test_a_literal_behind_a_type_alias_is_checked_too() -> None:
+    """ekn's `type LogLevel = Literal[...]`: `get_origin` sees nothing through an alias."""
+
+    class Aliased(Command):
+        """A command whose option names its words through an alias."""
+
+        level: Level = opt("info", help="How much to say.")
+
+    assert parse(Aliased, "--level", "debug").level == "debug"  # type: ignore[attr-defined]  # see above
+    with pytest.raises(SystemExit):
+        build_parser(Aliased).parse_args(["--level", "loud"])
+
+
 def test_a_literal_positional_is_checked_too() -> None:
     assert parse(Chosen, "two").which == "two"  # type: ignore[attr-defined]  # see above
     with pytest.raises(SystemExit):
