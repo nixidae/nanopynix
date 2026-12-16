@@ -57,6 +57,22 @@ def test_a_class_name_becomes_a_kebab_case_command_name() -> None:
     assert command_name(AddPath) == "add-path"
 
 
+def test_a_subcommand_is_summarised_by_its_whole_first_paragraph() -> None:
+    """A wrapped docstring's first line ends mid-sentence."""
+
+    class Long(Command):
+        """Verify, push the cache, commit, and push -- the whole
+        delivery in one command.
+
+        The rest of the help.
+        """
+
+    root = group("root", help="Root.", subcommands=[Long])
+
+    # argparse wraps the line it gets.
+    assert "the whole delivery in one command." in " ".join(build_parser(root).format_help().split())
+
+
 def test_cli_name_overrides_the_class_name() -> None:
     class Whatever(Command):
         """Something."""

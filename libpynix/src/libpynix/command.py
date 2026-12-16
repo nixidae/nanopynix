@@ -564,6 +564,14 @@ def _describe(command: type[Command]) -> str:
     return inspect.getdoc(command) or ""
 
 
+def _summary(command: type[Command]) -> str:
+    """The line beside *command*'s name in its parent's help: the docstring's first paragraph, as one line.
+
+    Not the first line: a wrapped docstring cuts a sentence in half there.
+    """
+    return " ".join(_describe(command).partition("\n\n")[0].split())
+
+
 class _LazyParserMap(dict[str, argparse.ArgumentParser]):
     """A dictionary that builds a subparser on demand when looked up."""
 
@@ -653,7 +661,7 @@ def _configure(parser: argparse.ArgumentParser, command: type[Command]) -> None:
     for child in command.subcommands:
         sub.add_lazy_parser(
             command_name(child),
-            help=_describe(child).partition("\n")[0],
+            help=_summary(child),
             factory=functools.partial(_configure, command=child),
             description=_describe(child),
         )
