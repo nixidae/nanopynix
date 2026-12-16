@@ -18,6 +18,7 @@ from rich.text import Text
 from pynix import _util
 from pynix._error_hints import USE_CGROUPS_HINT, sandbox_path_hint
 from pynix._impl import main
+from pynix._util import StorePathError
 
 # What Nix sends for `error: value is a string`, with its own colour. `\x1b[`
 # starts each escape, `31;1m` is bold red, and `0m` ends the run.
@@ -159,6 +160,22 @@ def test_a_failure_that_is_not_nix_keeps_its_traceback(monkeypatch: pytest.Monke
         main.run(_fail)
 
     assert buffer.getvalue() == ""
+
+
+def test_a_refusal_of_pynix_is_one_line_and_exit_1(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A library function raises `PynixError`; only the entry point turns it into an exit."""
+    buffer = io.StringIO()
+    monkeypatch.setattr(_util, "error_console", Console(file=buffer, force_terminal=False, width=200))
+
+    async def _fail() -> None:
+        _util._split_store_path("/tmp/x", "/nix/store")
+
+    with pytest.raises(SystemExit) as exit_info:
+        main.run(_fail)
+
+    assert exit_info.value.code == 1
+    assert isinstance(exit_info.value.__cause__, StorePathError)
+    assert buffer.getvalue() == "Error: /tmp/x is not inside /nix/store\n"
 
 
 # What `pynix build` against a store of the user reported on a host with

@@ -33,6 +33,7 @@ from pynix._impl.settings import (
 )
 from pynix._store_layout import StoreLayout
 from pynix._verbosity import DEFAULT_VERBOSITY, VerbosityInput, verbosity_of
+from pynix.errors import PynixError
 from pynix.target import EvaluationTargetError
 
 #: What `surrogateescape` decodes the bytes that are not UTF-8 to.
@@ -197,14 +198,18 @@ def configure_logging(*, file: TextIO | None = None, verbosity: huggorm.Verbosit
     )
 
 
+class StorePathError(PynixError):
+    """A path that is not in the store, or a store with no files on this host."""
+
+
 async def huggorm_local_store_path(store: huggorm.AsyncStore, path: str) -> Path:
     """Where *path* really is on this filesystem, for a store that has one.
 
     A chroot store reports the logical ``/nix/store`` and keeps the files
     somewhere else, so the string a caller types is not a path ``open`` takes.
 
-    Raises ``SystemExit`` when the store exposes no local path, which is what
-    an ssh or an http store does.
+    Raises :class:`StorePathError` when the store exposes no local path, which
+    is what an ssh or an http store does, or when *path* is not in the store.
 
     The path gets a temp root before its validity check, as Nix roots a path
     before it checks one, so a collection cannot delete it while *store* is
@@ -217,21 +222,21 @@ async def huggorm_local_store_path(store: huggorm.AsyncStore, path: str) -> Path
     await store.add_temp_root(parsed)
     await store.query_path_info(parsed)
     if layout.real_store_dir is None:
-        raise SystemExit("store does not expose a local filesystem path")
+        raise StorePathError("store does not expose a local filesystem path")
     return Path(layout.to_disk(store_path)) / suffix
 
 
 def _split_store_path(path: str, store_dir: str) -> tuple[str, Path]:
     prefix = f"{store_dir}/"
     if not path.startswith(prefix):
-        raise SystemExit(f"{path} is not inside {store_dir}")
+        raise StorePathError(f"{path} is not inside {store_dir}")
     rest = path.removeprefix(prefix)
     base_name, separator, suffix = rest.partition("/")
     if not base_name:
-        raise SystemExit(f"{path} is not a store path")
+        raise StorePathError(f"{path} is not a store path")
     suffix_path = Path(suffix) if separator else Path()
     if suffix_path.is_absolute() or ".." in suffix_path.parts:
-        raise SystemExit(f"{path} escapes {store_dir}/{base_name}")
+        raise StorePathError(f"{path} escapes {store_dir}/{base_name}")
     return f"{store_dir}/{base_name}", suffix_path
 
 

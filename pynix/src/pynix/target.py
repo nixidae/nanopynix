@@ -16,11 +16,12 @@ import huggorm
 from anyio import Path as AsyncPath
 
 from pynix._script import rebased
+from pynix.errors import PynixError
 
 _FLAKE_PREFIX = "flake:"
 
 
-class EvaluationTargetError(RuntimeError):
+class EvaluationTargetError(PynixError, RuntimeError):
     """An evaluation target or attribute selection is invalid."""
 
 

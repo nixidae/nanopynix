@@ -28,8 +28,9 @@ import rich.traceback
 from rich.text import Text
 
 from pynix._error_hints import hint_for
-from pynix._util import applied_nix_settings as applied_nix_settings, configure_logging, error_console
+from pynix._util import applied_nix_settings as applied_nix_settings, configure_logging, error_console, error_exit
 from pynix._verbosity import DEFAULT_VERBOSITY, verbosity_of
+from pynix.errors import PynixError
 
 
 def prepare(verbosity: str | None = None) -> None:
@@ -85,3 +86,5 @@ def run(body: Callable[[], Coroutine[object, object, None]]) -> None:
         if (hint := hint_for(exc)) is not None:
             error_console.print(Text(hint))
         raise SystemExit(1) from exc
+    except PynixError as exc:
+        error_exit(str(exc), cause=exc)
