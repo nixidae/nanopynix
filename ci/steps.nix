@@ -126,11 +126,6 @@ let
     ''
       suite() {
         local paths_to_delete="$GITHUB_WORKSPACE/nanopynix-test-store-paths.txt"
-        # Not stderr: pytest captures fd 2 per test by default and only prints
-        # the buffer when that test fails, so a SIGSEGV takes the collector
-        # thread log down with it -- a full run that crashed produced zero
-        # diagnostic lines. A file is outside pytest's capture.
-        local gc_thread_log="$GITHUB_WORKSPACE/gc-thread-debug.log"
         # A hang report, written the moment a test crosses its deadline.
         # `test_support.deadline` also attaches it to the `TimeoutError`, and
         # pytest renders that note only in its end-of-run FAILURES section.
@@ -141,7 +136,7 @@ let
         # where the note does not. Issue #271 ran on CI many times and no
         # report of it ever reached a log.
         local hang_report_log="$GITHUB_WORKSPACE/hang-report.log"
-        rm -f "$paths_to_delete" "$gc_thread_log" "$hang_report_log"
+        rm -f "$paths_to_delete" "$hang_report_log"
 
         local status=0
         # NANOPYNIX_COVERAGE rather than pytest-cov's --cov: the runner then
@@ -150,26 +145,7 @@ let
         # threads and forkserver workers, and that combine intermittently
         # failed with "database is locked" -- exit 3 on a job whose tests had
         # all passed. See nix/tests.nix.
-        # **The job may raise this, and the macOS one does.** A GitHub runner
-        # for Linux is a VM among many; a runner for macOS is a real Apple
-        # machine from a much smaller pool, and it is short of both compute and
-        # I/O. Measured across two runs of the same commit, 31958491707 and
-        # 31960925314: the median test over one second took 1.27 times longer
-        # in the second, and the increase was spread evenly over flake, repl,
-        # example and store tests rather than concentrated anywhere.
-        #
-        # `test_search_builds_index_and_finds_a_match` then crossed the
-        # deadline at 30.9 s. It had measured 20.4 s against the same 30 s in
-        # the faster run, so the headroom was already one and a half.
-        #
-        # The default stays 30 for every Linux job, which measures 8 to 13
-        # minutes for the whole suite and needs nothing more. `kindEnv` below
-        # already raises it for the sanitized kinds, for the same reason: a
-        # slower run, not a different contract.
         env NANOPYNIX_CORE_DEBUG=1 \
-            NANOPYNIX_GC_THREAD_DEBUG=1 \
-            NANOPYNIX_GC_THREAD_DEBUG_FILE="$gc_thread_log" \
-            NANOPYNIX_RPC_TIMEOUT="''${NANOPYNIX_RPC_TIMEOUT:-30}" \
             PYTHONDONTWRITEBYTECODE=1 \
             COVERAGE_FILE="$GITHUB_WORKSPACE/.coverage" \
             NANOPYNIX_COVERAGE=1 \
@@ -179,16 +155,6 @@ let
           ${runner} ${quote baseArgs} \
           --junitxml="$GITHUB_WORKSPACE/junit.xml" \
           2>&1 | tee "$GITHUB_WORKSPACE/test-gdb-output.log" || status=$?
-
-        # Only on a crash: this file has one line per evaluator thread
-        # registration and is long, so it is worth the log space solely when
-        # there is a faulting LWP to correlate it against.
-        if [ "$status" -gt 128 ] && [ -s "$gc_thread_log" ]; then
-          {
-            echo "=== Boehm GC thread registration log ($(wc -l <"$gc_thread_log") lines) ==="
-            cat "$gc_thread_log"
-          } >> "$GITHUB_WORKSPACE/test-gdb-output.log"
-        fi
 
         if [ -s "$paths_to_delete" ]; then
           nix store delete --stdin < "$paths_to_delete" || true
@@ -224,40 +190,34 @@ let
   # on. That path never prints the words "runtime error", so the first two
   # patterns would miss it.
   #
-  # ASAN: three deadlines, and the default of each one is written for a build
-  # with no instrumentation. Run 30891726124 measured what happens when they
-  # stay: tests failed on a clock rather than on an assertion about Nix. Run
+  # ASAN: the test deadline's default is written for a build with no
+  # instrumentation. Run 30891726124 measured what happens when it stays:
+  # tests failed on a clock rather than on an assertion about Nix. Run
   # 30895974566 then measured the opposite -- 600/120/900 dropped throughput
   # from 15.0 tests a minute to 6.7, because each failure waited out a much
-  # longer deadline. These are the middle ground. See issue #61.
+  # longer deadline. 300 is the middle ground. See issue #61.
   kindEnv = {
     regular = [
       "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_RPC_TIMEOUT=30"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     ubsan = [
       "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_RPC_TIMEOUT=60"
       "NANOPYNIX_TEST_SANITIZER=ubsan"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     asan = [
       "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_RPC_TIMEOUT=180"
-      "NANOPYNIX_SHUTDOWN_TIMEOUT=60"
       "NANOPYNIX_TEST_TIMEOUT=300"
       "NANOPYNIX_TEST_SANITIZER=asan"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     nogc = [
       "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_RPC_TIMEOUT=30"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     tsan = [
       "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_RPC_TIMEOUT=30"
       "NANOPYNIX_TEST_SANITIZER=tsan"
       "PYTHONDONTWRITEBYTECODE=1"
     ];

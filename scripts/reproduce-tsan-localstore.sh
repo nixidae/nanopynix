@@ -45,7 +45,6 @@ run_selection() {
         unshare --user --map-root-user --mount --pid --fork --mount-proc \
         env "NIX_REMOTE=local?root=$store_root" \
             NANOPYNIX_CORE_DEBUG=1 \
-            NANOPYNIX_RPC_TIMEOUT=30 \
             PYTHONDONTWRITEBYTECODE=1 \
             "$runner" --verbose --tb=short -rsxXfE --capture=no --run-temp-store-builds \
             -m "$selection" "$@" \

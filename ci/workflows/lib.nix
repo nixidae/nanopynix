@@ -448,24 +448,7 @@ let
         # it was hiding: a build refuses when
         # `storeDir != realStoreDir` and the platform is not Linux.
         #
-        env = testJobEnv { inherit version; } // {
-          # **This runner is short of compute and of I/O, and the deadline has
-          # to allow for it.** A GitHub runner for Linux is a VM among many; a
-          # runner for macOS is a real Apple machine from a much smaller pool.
-          #
-          # Two runs of the same commit measured the spread: 31958491707 took
-          # 1478 s and 31960925314 took 1960 s, and the median test over one
-          # second was 1.27 times slower in the second. The increase was even
-          # across flake, repl, example and store tests, so it is the machine
-          # and not one subsystem.
-          #
-          # `test_search_builds_index_and_finds_a_match` crossed the 30 s
-          # deadline at 30.9 s in the slower run, having taken 20.4 s in the
-          # faster one. 90 s restores the headroom that 30 s gives a Linux job.
-          #
-          # `ci/steps.nix` keeps 30 as the default, so no Linux job moves.
-          NANOPYNIX_RPC_TIMEOUT = "90";
-        };
+        env = testJobEnv { inherit version; };
         steps =
           mkTestSetup {
             inherit ref;
