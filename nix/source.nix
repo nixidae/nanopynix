@@ -86,7 +86,6 @@ lib.fileset.toSource {
       ../LICENSE
       ../README.md
       ../REASONIX.md
-      ../ROADMAP.md
       ../TODO.md
       ../default.nix
       ../flake.lock
