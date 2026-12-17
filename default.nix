@@ -543,7 +543,7 @@ lib.throwIf (unlistedVariants != [ ])
     inherit (pynixVersions.latest) shell checks;
 
     # The workflows that run the tests. nixidae renders each one to
-    # `.github/workflows/nanopynix-<name>.yml`. They read this repository
+    # `.github/workflows/pynix-<name>.yml`. They read this repository
     # through `repo`, built from the same arguments, so they see the sources
     # nixidae passed in.
     ciTestWorkflows =

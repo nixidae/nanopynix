@@ -320,7 +320,7 @@ let
           (steps.verifyClosure { name = "Verify test runner closure after build"; })
           (mkSandboxStep { })
           (mkRunStep {
-            name = "Test nanopynix against Nix ${version} (full suite)";
+            name = "Test pynix against Nix ${version} (full suite)";
             subcommand = "suite";
             cap = caps.suite;
           })
@@ -461,7 +461,7 @@ let
             })
             (steps.verifyClosure { name = "Verify test runner closure after build"; })
             (mkRunStep {
-              name = "Test nanopynix against Nix ${version} (full suite)";
+              name = "Test pynix against Nix ${version} (full suite)";
               subcommand = "suite";
               cap = caps.darwinSuite;
             })

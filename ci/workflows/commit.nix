@@ -1,5 +1,5 @@
 # A test workflow. nixidae renders it to
-# `.github/workflows/nanopynix-commit.yml`, with nanopynix as the working
+# `.github/workflows/pynix-commit.yml`, with pynix as the working
 # directory of every step. nixidae/nixidae#4.
 {
   repo ? import ../../. { },
@@ -51,7 +51,7 @@ workflow.evalWorkflow {
       last-green = withCond "github.ref == 'refs/heads/main' && !cancelled()" (
         workflow.mkLastGreenJob {
           gates = builtins.attrNames gatingTestJobs;
-          branch = "nanopynix/last-green";
+          branch = "pynix/last-green";
         }
       );
     };

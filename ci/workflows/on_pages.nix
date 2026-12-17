@@ -1,5 +1,5 @@
 # The Pages workflow. ci/render.py renders it to
-# `.github/workflows/on_pages.yml`, the one workflow of nanopynix's own
+# `.github/workflows/on_pages.yml`, the one workflow of pynix's own
 # repository, which josh exports from nixidae (nixidae/nixidae#4). The tests
 # run in nixidae, from commit.nix, schedule.nix and experiment.nix.
 let

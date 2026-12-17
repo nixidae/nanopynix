@@ -1,5 +1,5 @@
 # A test workflow. nixidae renders it to
-# `.github/workflows/nanopynix-schedule.yml`, with nanopynix as the working
+# `.github/workflows/pynix-schedule.yml`, with pynix as the working
 # directory of every step. nixidae/nixidae#4.
 {
   repo ? import ../../. { },
