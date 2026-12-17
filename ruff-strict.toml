@@ -211,7 +211,7 @@ ignorelist = ["eval", "hash"]
 # The real difference is resource bounding, not spelling: asyncio.to_thread
 # spawns without limit, so a fan-out over N items creates N threads. anyio's
 # goes through a CapacityLimiter (40 by default, overridable per call via
-# limiter=), which is why nanopynix can fan out over a store query without
+# limiter=), which is why pynix can fan out over a store query without
 # sizing a pool by hand.
 #
 # Not a drop-in when the callable takes keyword arguments, and it fails in the
@@ -235,7 +235,7 @@ ignorelist = ["eval", "hash"]
 
 # -- CONSISTENCY ------------------------------------------------------------
 # These work correctly today on the asyncio backend. The argument is that
-# nanopynix expresses concurrency in one vocabulary, and that anyio's
+# pynix expresses concurrency in one vocabulary, and that anyio's
 # primitives are the ones that stay correct if a backend ever changes.
 
 "asyncio.sleep".msg = "Use anyio.sleep()."

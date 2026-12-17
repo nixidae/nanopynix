@@ -20,7 +20,7 @@ work_dir=$(mktemp -d -t "gh-run-${run_id}-XXXXXX")
 echo "workdir: $work_dir" >&2
 
 # 1. Watch until the run completes (or we give up waiting -- a wedged
-# runner/infra job could otherwise block forever even after nanopynix's own
+# runner/infra job could otherwise block forever even after pynix's own
 # pytest-level hang fixes).
 if timeout "$watch_timeout" gh run watch "$run_id" --exit-status; then
     echo "run $run_id finished" >&2

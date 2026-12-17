@@ -298,7 +298,7 @@ async def test_each_precise_excerpt_agrees_with_nix_why_depends(
     That is the whole of what ``--precise`` promises: the file, and the text
     around the reference in it. Nix colours the hash inside its own excerpt,
     so the comparison strips the escape sequences first -- with
-    ``nanopynix.strip_ansi``, which is ``nix::filterANSIEscapes`` itself --
+    ``huggorm.filter_ansi_escapes``, which is ``nix::filterANSIEscapes`` itself --
     and then looks for each excerpt as a contiguous run.
 
     Measured by hand on `nixpkgs#hello` against glibc before this test

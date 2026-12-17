@@ -116,7 +116,7 @@ let
   # version, on demand -- see tools/tofu-core-schema/package.nix and
   # pynix-lsp/src/pynix_lsp/_tofu_core_schema.py, which invokes this at LSP-
   # server runtime rather than baking a static snapshot. Independent of any
-  # nanopynix/Nix version, so it lives here rather than inside
+  # pynix/Nix version, so it lives here rather than inside
   # `lanes`.
   tofuCoreSchemaTool = pkgs.callPackage ./tools/tofu-core-schema/package.nix { };
 
@@ -195,8 +195,7 @@ let
         # the built and the editable form of each project.
         # No sanitizer: nothing in these pure-Python
         # builds loads the instrumented extension, and preloading the
-        # TSAN runtime here only instrumented `uv` -- see the comment
-        # on the `nanopynix` override in that file.
+        # TSAN runtime here only instruments `uv`.
         pyPackages = pkgs.callPackage ./nix/py-packages.nix {
           inherit
             ps
@@ -339,7 +338,7 @@ let
           inherit (final) pythonSet;
         };
         # A live, editable-install `pynix`/`ekn` env (no devtools --
-        # see nix/shell.nix for the full interactive nanopynix shell),
+        # see nix/shell.nix for the full interactive pynix shell),
         # exported so other repos can drop a hot-reloading `pynix`
         # into their own devShell/direnv without rebuilding on every
         # edit here. See nix/virtual-env.nix's own docstring for why no

@@ -32,7 +32,7 @@ from test_support.subprocess_output import run_process
 # waits, and the child holds what it has read. A payload of a few hundred
 # kilobytes fits inside the sum of those, and a test that fits inside them
 # passes whatever order the parent uses.
-_PAYLOAD = b"nanopynix stdin round trip\n" * 160_000
+_PAYLOAD = b"pynix stdin round trip\n" * 160_000
 
 # The child must write **while** it reads, and this is the part that makes the
 # test discriminate. A child that reads to end of file first and echoes

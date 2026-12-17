@@ -18,7 +18,7 @@ this folder.
 | `tasks/` | a `tasks.nix`, with directories below it for the walk up |
 | `paths/` | file names: a space, a nested directory, a non-Nix file |
 
-Try one by hand from this folder, in the nanopynix dev shell:
+Try one by hand from this folder, in the pynix dev shell:
 
 ```sh
 _ARGCOMPLETE=1 COMP_LINE='pynix build --file attrs.nix --attr be' COMP_POINT=37 \

@@ -24,7 +24,7 @@
 {
   pythonSet,
   # Merged over the spec below, replacing the entry for any project it names.
-  # The full nanopynix shell uses it to turn on pynix's `docs` extra, which
+  # The full pynix shell uses it to turn on pynix's `docs` extra, which
   # the exported `pynixDevEnv` has no use for.
   extraSpec ? { },
 }:

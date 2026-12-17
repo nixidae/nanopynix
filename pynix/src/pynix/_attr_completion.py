@@ -568,7 +568,7 @@ def _paths(prefix: str, *, only_dirs: bool = False) -> list[str]:
     expanded path, and its own bash completion puts that straight into
     ``COMPREPLY``, which bash does not filter. argcomplete does filter: it
     keeps a candidate only when ``candidate.startswith(prefix)``, so
-    ``~/Code/nanop`` and ``/home/me/Code/nanopynix`` cost the caller every
+    ``~/Code/pyn`` and ``/home/me/Code/pynix`` cost the caller every
     candidate. The head goes back on for that reason. The shell expands it
     again, so the two spellings name one path.
 

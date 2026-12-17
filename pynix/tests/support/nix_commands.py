@@ -18,7 +18,7 @@ from typing import Final
 
 LIST_PATH: Final = Path(__file__).resolve().parents[1] / "nix_commands.toml"
 
-#: The nanopynix root, which every `test` path in the list is relative to.
+#: The pynix root, which every `test` path in the list is relative to.
 REPOSITORY: Final = Path(__file__).resolve().parents[3]
 
 

@@ -1,9 +1,13 @@
 # The collector, threads, and what the investigation proved
 
-nanopynix runs several `EvalState` instances at the same time, each on its own
-thread, in one long-lived process. Nix itself runs one `EvalState`, on one
-thread, and then the process ends. This file records what that difference
-costs, what the investigation proved, and what it excluded.
+The nanopynix library ran several `EvalState` instances at the same time, each
+on its own thread, in one long-lived process. Nix itself runs one `EvalState`,
+on one thread, and then the process ends. This file records what that
+difference costs, what the investigation proved, and what it excluded.
+
+The investigation ran against the nanopynix library, which huggorm replaces.
+The paths, symbols and environment variables below are that library's. This
+tree does not contain them, so the commands below do not run here.
 
 **Read this before you open a new hypothesis about the collector.** Each
 section gives the claim, the measurement that tested the claim, and the
@@ -750,7 +754,7 @@ TSan to report, and no invalid access at the moment the object dies.
 without it. The ptrace stops at thread creation and thread exit change the
 timing. Use a post-mortem core through `coredumpctl`.
 
-## How to reproduce, today
+## How the investigation reproduced it
 
 The selection of #53, before the fix, crashed 6 times in 6, in 48 seconds:
 

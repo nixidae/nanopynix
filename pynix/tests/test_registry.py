@@ -19,8 +19,8 @@ half:
 **So a read runs in a subprocess and a write runs in this process.** Nix keeps
 each registry layer in a function-local static, so the first read of a process
 decides for the whole process. A second case that read in this process would
-get the first case's answer. ``nanopynix/tests/test_flake_registry.py`` states
-the same rule for the engines.
+get the first case's answer. ``huggorm/packages/huggorm/tests/test_registry.py``
+states the same rule for huggorm.
 
 The fixture flake is a local directory with no inputs, so no case needs the
 network.

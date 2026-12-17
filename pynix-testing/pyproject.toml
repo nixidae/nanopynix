@@ -13,7 +13,7 @@ requires-python = ">=3.13"
 # the dependency is declared and not left to whatever the runner installs.
 dependencies = ["pytest", "beartype", "coverage"]
 
-# The same PEP 639 fields as `nanopynix/pyproject.toml`, and the same reason.
+# The same PEP 639 fields as `libpynix/pyproject.toml`, and the same reason.
 license = "Apache-2.0"
 license-files = [ "LICENSE" ]
 classifiers = [

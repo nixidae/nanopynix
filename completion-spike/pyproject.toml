@@ -16,7 +16,7 @@ license-files = [ "LICENSE" ]
 requires-python = ">=3.13"
 # `cyclopts` only. This package answers whether a dynamic completion can sit on
 # top of a cyclopts-generated script, so it must depend on nothing that could
-# supply the answer some other way. It does not import `nanopynix`, and it must
+# supply the answer some other way. It does not import `huggorm`, and it must
 # not: the whole point of the static half is that no heavy program starts.
 dependencies = ["cyclopts"]
 
@@ -33,7 +33,7 @@ demo = "completion_spike.demo:main"
 packages = ["src/completion_spike"]
 
 # Its own configuration, so `rootdir` is this directory and none of the
-# nanopynix-specific pytest configuration applies. The same arrangement as
+# pynix-specific pytest configuration applies. The same arrangement as
 # grpclib-transports, and for the same reason.
 [tool.pytest.ini_options]
 testpaths = ["tests"]

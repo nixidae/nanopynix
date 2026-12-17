@@ -272,8 +272,8 @@ async def test_a_copy_that_writes_nothing_is_not_reported_as_a_copy(
     That is how ``test_an_unsigned_path_needs_no_check_sigs`` came to fail in
     every full-suite job of CI and to pass whenever it ran alone:
     ``nanopynix/tests/test_config_flow.py`` wrote ``keep-going`` into the
-    pytest process and left it there. That test puts it back now, and this one
-    states what the command does when a copy is quiet, whatever the reason.
+    pytest process and left it there. This test states what the command does
+    when a copy is quiet, whatever the reason.
     """
     result = await run_process(
         [

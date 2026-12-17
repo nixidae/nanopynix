@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pynix"
 version = "0.1.0"
-description = "End-to-end harness that consumes nanopynix as a library dependency"
+description = "A Nix CLI in Python"
 requires-python = ">=3.13"
 license = "Apache-2.0"
 license-files = [ "LICENSE" ]
@@ -14,7 +14,7 @@ dependencies = [
   "huggorm",
   # The command-line layer, which issue #222 moved out of this project so that
   # a second Nix CLI in Python does not have to copy 359 lines to exist. It
-  # depends on no part of nanopynix, which is why it is a project beside this
+  # depends on no part of huggorm, which is why it is a project beside this
   # one rather than a module of it.
   "libpynix",
   "myst-parser",

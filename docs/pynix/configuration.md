@@ -147,12 +147,11 @@ global layer and offers what the local ones hold.
 **`flake-registry` in your `nix.conf` reaches this program.** It did not
 until issue #234. Nix keeps four settings registries, and `nix.conf` fills in
 only what is registered with `globalConfig`; libcmd is what registers the
-other three, and nanopynix does not link libcmd. So every fetch setting came
-from the caller and none from the file, and `flake-registry` was absent from
-`nanopynix.list_settings()`.
+other three, in `src/libcmd/common-eval-args.cc`. huggorm links libcmd, so
+`flake-registry` is in `huggorm.list_settings()` and the file fills in every
+fetch setting.
 
-nanopynix now registers one object of each kind, which is what
-`src/libcmd/common-eval-args.cc` does. Each call still builds its own
+Each call still builds its own
 settings, and it starts from what the file said rather than from the compiled
 default. A value you pass still wins over the file, as it does in `nix`.
 

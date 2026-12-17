@@ -42,8 +42,7 @@ Issue #222 made this a library. Before it, ``pynix/src/pynix/_cli.py`` was
 # whole cost, and the other two modules add nothing on top of it. `argparse`
 # is 22 of the 58, and `inspect` and `dataclasses` are most of the rest.
 #
-# A lazy table defers a cost that some callers never pay, which is why
-# `nanopynix` has one: a program uses one engine and not both. Nothing here
+# A lazy table defers a cost that some callers never pay. Nothing here
 # is like that -- a program that imports this library builds a parser.
 # `argcomplete` is the one import worth deferring, at 39 further modules, and
 # `command.complete` already defers it.

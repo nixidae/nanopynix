@@ -20,7 +20,7 @@
 # Examples:
 #
 #   scripts/run-tests.sh tests/gates
-#   scripts/run-tests.sh --wait tests/nanopynix/bindings -x
+#   scripts/run-tests.sh --wait pynix/tests -x
 #   scripts/run-tests.sh --label nogc --memory-max 4G --raw ./result/bin/pynix-tests tests
 #
 # `--wait` blocks and exits with the status of the run. The unit still owns the

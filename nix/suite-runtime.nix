@@ -65,7 +65,7 @@
   gdb
 
   # Nix runs `git` off PATH to fetch a `git+file:` or a dirty `path:` flake
-  # input, so `nanopynix/tests/bindings/test_flake.py` needs one. The host git
+  # input, so `pynix/tests/test_flake_lock.py` needs one. The host git
   # worked until the ASAN job, which sets LD_PRELOAD to the sanitizer runtime.
   # That runtime links against the glibc of this closure, and the loader then
   # gives the host git a mix of two glibcs, so
@@ -91,7 +91,7 @@
   go-md2man
   rust-audit-info
 ]
-# `nanopynix.store_exec_prefix` resolves this off PATH. Every Nix session in
+# `pynix._store_layout.StoreLayout.exec_prefix` resolves this off PATH. Every Nix session in
 # the suite runs against a *relocated* store unless
 # `PYNIX_TEST_SYSTEM_STORE` says otherwise, so without it the terranix LSP
 # scenarios cannot exec `tofu` at all.

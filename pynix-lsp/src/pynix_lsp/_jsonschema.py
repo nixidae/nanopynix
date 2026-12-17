@@ -1,7 +1,7 @@
 r"""Generic, format-agnostic JSON Schema validation/introspection engine.
 
 Pure JSON-Schema-dict-in, plain-Python-value-in logic. No dependency on
-lsprotocol, tree-sitter, or nanopynix -- this must stay usable standalone
+lsprotocol, tree-sitter, or huggorm -- this must stay usable standalone
 (e.g. a future easykubenix Kubernetes dialect, or a plain "point this at any
 .schema.json file" generic dialect) with zero LSP-specific concepts leaking
 in. Format-specific code (``pynix_lsp._terranix_jsonschema``, and later a
@@ -134,8 +134,7 @@ def validate(schema: dict[str, Any], value: object) -> list[Finding]:
 
     Uses ``jsonschema.validators.validator_for(schema)`` (auto-detects draft
     from the schema's own ``$schema`` keyword, falling back to the latest
-    draft when absent -- the same policy already established by
-    ``nanopynix.primops._jsonschema_impl``) rather than pinning a draft
+    draft when absent) rather than pinning a draft
     unconditionally, so a caller that hands in a schema with an explicit
     ``$schema`` (e.g. a future generic "point this at any .schema.json"
     dialect) is honored. Terraform-derived schemas never set ``$schema``, so

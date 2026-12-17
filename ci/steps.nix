@@ -237,9 +237,9 @@ let
   # suite's `test_lsp.py`. All ten failures were in the pynix suite, and none
   # were in `nanopynix/tests`, so nothing is lost by the cut and the whole
   # failure set goes with it. Only instrumented code reports:
-  # huggorm-bindings, the Nix libraries and boost. `nanopynix/tests` drives
+  # huggorm-bindings, the Nix libraries and boost. huggorm's own suite drives
   # that surface directly, and the pynix suite reaches the bindings only
-  # along paths `nanopynix/tests` already covers.
+  # along paths that suite already covers.
   #
   # Issue #130 moved that suite to `pynix/tests/`, so the path here moved
   # with it. The runner passes no path of its own and reads `testpaths` from
@@ -277,7 +277,7 @@ let
   #
   # The argument of the paragraph above carries over whole: only instrumented
   # code reports, and the language server reaches the bindings along paths
-  # that `nanopynix/tests` already covers. ASAN looks for a memory fault in
+  # that huggorm's own suite already covers. ASAN looks for a memory fault in
   # the bindings, and an instrumented evaluation of nixpkgs is not where one
   # lives. Issue #209.
   #

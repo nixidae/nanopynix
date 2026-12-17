@@ -24,7 +24,7 @@ let
   inherit (repo.internal) sources;
 
   # ghanix is a source of its own in nixidae, because nixkube wants it and
-  # has no nanopynix dependency to reach it through. It takes `lib` and
+  # has no pynix dependency to reach it through. It takes `lib` and
   # nothing else.
   ghalib = (import sources.ghanix { inherit lib; }).lib;
   inherit (ghalib)
@@ -208,7 +208,7 @@ let
   # local/daemon axis lives in `--nix-test-backends`, not in how Nix itself
   # was installed.
   # **What the suite needs of the Nix that owns the store it writes to.**
-  # `nanopynix.settings.DEFAULT_EXPERIMENTAL_FEATURES`, spelled here because a
+  # `huggorm.testing.environment.EXPERIMENTAL_FEATURES`, spelled here because a
   # workflow cannot import Python.
   #
   # A job that makes its own daemon does not read this: `_start_daemon` pins

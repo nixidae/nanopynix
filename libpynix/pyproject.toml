@@ -24,7 +24,7 @@ license-files = [ "LICENSE" ]
 # `COMP_WORDBREAKS` so that a value holding `:` or `=` survives. `--store
 # ssh://` and `--attr=hel` are the shapes that decided it.
 #
-# **`nanopynix` is deliberately absent, although `--file`, `--flake` and
+# **`huggorm` is deliberately absent, although `--file`, `--flake` and
 # `--attr` name Nix concepts.** This project declares those three options and
 # reads none of them, so it needs no evaluator.
 #
@@ -39,10 +39,8 @@ dependencies = ["argcomplete"]
 
 [project.optional-dependencies]
 # The suite drives argparse and argcomplete and starts no store, so `pytest`
-# and the shared plugin are the whole harness. `pynix-testing` is absent
-# for the same reason as in `test-support`: that project supplies the beartype
-# hook, and the hook imports `nanopynix`. A gate for a package that names no
-# Nix concept must not build one.
+# and the shared plugin are the whole harness. `pynix-testing` is absent, as
+# in `test-support`.
 #
 # The repository run does instrument this package, because `pytest.ini` there
 # loads the hook and `beartype_bootstrap.PACKAGES` names `libpynix`.

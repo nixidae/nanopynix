@@ -13,7 +13,7 @@ it is the part the spike has to answer:
   the whole reason this package exists.
 
 ``_complete-value`` returns a fixed list. The subject here is the shell
-plumbing, and not the evaluation of Nix, so nothing imports `nanopynix`.
+plumbing, and not the evaluation of Nix, so nothing imports `huggorm`.
 """
 
 from __future__ import annotations
