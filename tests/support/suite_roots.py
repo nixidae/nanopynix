@@ -39,6 +39,8 @@ SUITE_ROOTS = (
     # a store path. `checks.completions` runs it, and nixidae's `CLAUDE.md` says
     # why no job of the CI matrix can.
     REPO_ROOT / "pynix" / "completions" / "tests",
+    # pynix-review, a project of its own that lives inside pynix.
+    REPO_ROOT / "pynix-review" / "tests",
 )
 
 # The installed packages that a suite runs on top of. They hold no test, and

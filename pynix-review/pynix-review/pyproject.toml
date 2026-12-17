@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pynix-review"
 license = "Apache-2.0"
+license-files = [ "LICENSE" ]
 version = "0.1.0"
 description = "What a nixpkgs change rebuilds, layered by depth, with the time Hydra took to build it"
 requires-python = ">=3.13"
