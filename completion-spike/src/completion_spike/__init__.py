@@ -12,7 +12,7 @@ editing that script**? `_layer` holds the answer, one shape for each shell, and
 
 **The pty driver is not in this package, and it used to be.** It was
 ``completion_spike._pty`` until issue #213, which needs the same driver for
-``pynix/completions/tests/``. ``tests/AGENTS.md`` picks the home: the module
+``pynix/completions/tests/``. The root ``CLAUDE.md`` picks the home: the module
 names no Nix concept, and a second project needs it.
 
 **Nothing of ``pexpect`` is re-exported from this file.** ``pexpect`` is a test

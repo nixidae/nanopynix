@@ -1,6 +1,6 @@
 """The deadline report says something useful, and never raises.
 
-``tests/support/hang_report.py`` runs at exactly one moment: an async test hit
+``test_support.hang_report`` runs at exactly one moment: an async test hit
 its deadline and is already failing. Two failure modes would make it worse than
 absent. A report that raises replaces the hang with itself, and the real
 failure is lost. A report that returns nothing looks like "there was nothing to

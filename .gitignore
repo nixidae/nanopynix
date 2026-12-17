@@ -44,9 +44,6 @@ docs/_build
 htmlcov
 .pytest-agent
 .terraform
-# Written beside the benchmark modules that produce it, by
-# grpclib-transports/benchmarks/_bench_utils.py.
-.bench-dumps
 
 # Nix / direnv
 .direnv/
@@ -63,20 +60,14 @@ htmlcov
 # added about 6000 lines of noise to a commit that changed no test.
 coverage.xml
 junit.xml
-gc-thread-debug.log
 test-gdb-output.log
 pynix-test-store-paths.txt
 
-# The three that the list above did not name. `ci/steps.nix` writes them into
-# the same directory, from the TSan legs: `tsan-output-<version>.log` at line
-# 257, `tsan-output-broad-<version>.log` at line 325, and one
-# `soak-<version>-run<seed>.json` for each seed at line 276. A local run of
-# `ciSteps.<version>-tsan` writes them too, so a developer got the same
-# result. One commit then carried a 610 KB TSan log and ten soak reports.
-# `nix/clean-source.nix` repeats these three rules, and a self-check keeps
-# the two files in agreement.
-tsan-output-*.log
-soak-*.json
+# The log of each sanitized or no-collector leg. `scannedSuite` in
+# `ci/steps.nix` writes `<kind>-output-<version>.log` into the same directory,
+# and a local run of `ciSteps.<version>-<kind>` writes it too. One commit
+# carried a 610 KB TSan log.
+*-output-*.log
 
 # A jj workspace that lives inside the repository. `jj` knows its own
 # workspaces and never offers one, so `jj st` stays silent, and only a `git

@@ -9,8 +9,8 @@ description = "Static and dynamic shell completion for a cyclopts program, and a
 authors = [{ name = "Carl Andersson", email = "github@lillecarl.com" }]
 # PEP 639. Apache-2.0, like every project here. `license-files` cannot
 # name a path above the source root of a distribution, so the file beside this
-# one is a copy of the one at the root of the repository. Read the
-# `# Licensing` section of AGENTS.md.
+# one is a copy of the one at the root of the repository. The root CLAUDE.md
+# gives the licensing rule.
 license = "Apache-2.0"
 license-files = [ "LICENSE" ]
 requires-python = ">=3.13"
@@ -33,8 +33,7 @@ demo = "completion_spike.demo:main"
 packages = ["src/completion_spike"]
 
 # Its own configuration, so `rootdir` is this directory and none of the
-# pynix-specific pytest configuration applies. The same arrangement as
-# grpclib-transports, and for the same reason.
+# pynix-specific pytest configuration applies.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # `-ra`, because a pty test that fails reports what the shell drew and that

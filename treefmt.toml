@@ -5,7 +5,7 @@ includes = ["*.nix"]
 # them is destructive rather than merely noisy.
 #
 # Most of them carry marker comments whose caret column is load-bearing --
-# `pynix/tests/support/lsp_markers.py` reads `#      vLSPOINT8"g"` as "the position
+# `pynix-lsp/tests/lsp_support/lsp_markers.py` reads `#      vLSPOINT8"g"` as "the position
 # under this caret, which must be a `g`", and the comments sit at column 0 so
 # the carets line up with the code below them. nixfmt indents a comment to
 # match its enclosing block, which slides every caret sideways; running it
@@ -28,7 +28,7 @@ includes = ["*.nix"]
 #
 # `pynix/completions/fixtures/` is the same case: completion test input, with
 # files that do not parse or evaluate on purpose.
-excludes = ["pynix/tests/test_lsp/**", "pynix/completions/fixtures/**"]
+excludes = ["pynix-lsp/tests/test_lsp/**", "pynix/completions/fixtures/**"]
 
 [formatter.toml]
 command = "taplo"

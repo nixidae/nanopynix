@@ -8,7 +8,7 @@ as JSON, sourced from [opentofu-schema](https://github.com/opentofu/opentofu-sch
 
 `package.nix` builds this as an ordinary Go package (`tofuCoreSchemaTool` in
 `../../default.nix`). Nothing here is hand-run or committed to git:
-`pynix/src/pynix/_lsp/_tofu_core_schema.py` invokes the built binary live, at
+`pynix-lsp/src/pynix_lsp/_tofu_core_schema.py` invokes the built binary live, at
 LSP-server runtime, with whatever exact OpenTofu version it detected
 (`tofu version -json`) -- unlike the provider schema (`tofu providers schema
 -json`, see `_terranix_schema.py`), the core schema needs nothing
@@ -16,8 +16,9 @@ project-specific, so there's nothing to gain from pre-baking a snapshot: the
 subprocess call is a cheap, deterministic, in-process-memory-cached
 computation, not a network fetch.
 
-The tool is put on `PATH` for both the real build (`pynix/package.nix`'s
-`makeWrapperArgs`) and the editable-install dev shell (`nix/shell.nix`'s
+The tool is put on `PATH` for both the real build (the `pynix-lsp`
+application's `pathInputs` in `../../default.nix`) and the editable-install
+dev shell (`nix/suite-runtime.nix`, which `nix/shell.nix` puts in
 `packages`), so Go itself is only ever a build-time dependency of this one
 package -- cached by Nix like any other content-addressed build, never
 required at LSP-server runtime.

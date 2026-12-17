@@ -1,6 +1,6 @@
 """``run_process`` writes a child's stdin without deadlocking on it.
 
-``tests/support/subprocess_output.py`` exists because a caller that reads one
+``test_support.subprocess_output`` exists because a caller that reads one
 pipe of a child and not the other hangs the moment the child fills the pipe it
 is not reading. The ``stdin`` argument adds a third stream to that same trap,
 and from the other direction: a parent that writes the whole stdin before it

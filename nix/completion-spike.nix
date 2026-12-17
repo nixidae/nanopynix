@@ -3,9 +3,9 @@
 # **A nixpkgs `buildPythonApplication`, and not a pyproject.nix builders
 # package.** The difference is the check phase. `pytestCheckHook` runs the
 # suite inside this build, so the completion behaviour of three shells is
-# gated by building the package. A builders package has no check phase, which
-# is why `grpclib-transports` and `pytest-agent` each need a separate
-# derivation in nix/checks.nix to run at all.
+# gated by building the package. A builders package has no check phase, so
+# its suite needs a separate derivation in nix/checks.nix to run at all, as
+# `libpynix` and `test-support` have.
 #
 # Nothing depends on this package, so being an application costs nothing here.
 # nixvenv's `python-set.nix` records the reason that matters: `withPackages` drops an

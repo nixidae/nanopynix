@@ -19,10 +19,9 @@ module                trees that import it
 ``git_fixtures``      nanopynix, pynix
 ===================== ===============================================
 
-**The Nix-aware helpers are deliberately not here.** ``nix_environment`` alone
-is imported 36 times by nanopynix's suite and 18 times by pynix's, and it
-builds a real store; it lives in ``pynix-testing`` beside the library whose
-concepts it names. A helper here must stay useful to a project that never
+**The Nix-aware helpers are deliberately not here.** ``nix_environment``
+builds a real store; it lives in ``huggorm.testing.environment``, beside the
+library whose concepts it names. A helper here must stay useful to a project that never
 loads Nix at all.
 """
 

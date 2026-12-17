@@ -29,10 +29,10 @@ directly, live, with whatever exact version ``detect_tofu_version`` detected,
 caching the parsed result in memory per exact version string for the
 server's lifetime. ``tools/tofu-core-schema/package.nix`` builds the tool as
 an ordinary Nix package (``tofuCoreSchemaTool`` in ``default.nix``); it's put
-on ``PATH`` for both the real build (``pynix/package.nix``'s
-``makeWrapperArgs``) and the editable-install dev shell
-(``nix/shell.nix``'s ``packages``), so Go itself is only ever a build-time
-dependency of that one package -- never something a human runs by hand, and
+on ``PATH`` for both the real build (the ``pynix-lsp`` application's
+``pathInputs`` in ``default.nix``) and the editable-install dev shell
+(``nix/suite-runtime.nix``, which ``nix/shell.nix`` puts in ``packages``),
+so Go itself is only ever a build-time dependency of that one package -- never something a human runs by hand, and
 never something committed to git.
 """
 

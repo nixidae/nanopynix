@@ -15,8 +15,8 @@ cost a full matrix run to learn, which is what a self-check is for.
 
 **The roster is the `testpaths` of the repository's own `pytest.ini`, and not
 `SUITE_ROOTS`.** Only those directories are collected together, so only they
-can collide. `grpclib-transports/tests/test_examples.py` and
-`pynix/completions/tests/` are outside it, and each really may reuse a name.
+can collide. `pynix/completions/tests/` is outside it, and really may reuse a
+name.
 """
 
 from __future__ import annotations

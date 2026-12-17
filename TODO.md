@@ -477,11 +477,10 @@ surfaced 39 pre-existing hotspots above their thresholds, each suppressed
 with a `# noqa` pointing here rather than refactored blind as part of the
 lint-rule rollout (a refactor risks behavior changes; a lint sweep shouldn't
 bundle them). Worth tackling opportunistically when next touching one of
-these functions: `pynix/tests/support/lsp_scenario.py`'s `_apply` (38 branches/87 statements),
-`pynix_testing.nix_runtime`'s `pytest_collection_modifyitems` (21
-branches/56 statements), `pynix-lsp/src/pynix_lsp/_syntax.py`'s `_resolve_declaration`
-(18 branches) and `_identifier_path_at_node` (17 branches/11 returns), and a
-long tail of smaller too-many-arguments constructors/factories (`ekn/apply.py`,
-`rpc/client/_pool.py`, `rpc/client/session.py`, `rpc/client/_session.py`,
-among others). Run `ruff check --select C901,PLR0911,PLR0912,PLR0913,PLR0915`
-for the full current list.
+these functions: `pynix-lsp/tests/lsp_support/lsp_scenario.py`'s `_apply`
+(38 branches/87 statements), `pynix-lsp/src/pynix_lsp/_syntax.py`'s
+`_resolve_declaration` (18 branches) and `_identifier_path_at_node` (17
+branches/11 returns), and a long tail of smaller ones
+(`pynix/tests/conftest.py`'s `pynix_store_scenario`,
+`pynix/src/pynix/_impl/store.py`'s `_add_to_store`, among others).
+`rg 'tracked complexity/arg-count debt'` lists every suppression.

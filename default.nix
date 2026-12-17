@@ -165,7 +165,7 @@ let
   #
   # Raise this number when the next version earns the same measurement. Do not
   # add a version-specific branch to library code to keep an old one alive --
-  # `AGENTS.md` gives that rule, and this floor is what makes it affordable.
+  # the root `CLAUDE.md` gives that rule, and this floor is what makes it affordable.
   supportedNixFloor = "2.34";
 
   # One scope per huggorm lane: the lane's patched Nix, its collector, its
@@ -397,7 +397,7 @@ let
   #
   # huggorm's `lanes` carry a suffix for each variant axis, and every consumer
   # of these names sorts by that suffix. A new axis that nobody adds to
-  # `ci/variants.nix` reads as a regular version everywhere, so it joins the
+  # `variantSuffixes` reads as a regular version everywhere, so it joins the
   # per-commit matrix as a slow build that collects no coverage. Nothing else
   # notices, because "not a variant" is the default.
   unlistedVariants = builtins.filter (
@@ -477,11 +477,11 @@ let
 in
 lib.throwIf (unlistedVariants != [ ])
   ''
-    default.nix: these variant scopes carry a suffix that ci/variants.nix does
+    default.nix: these variant scopes carry a suffix that `variantSuffixes` does
     not list, so every consumer reads them as regular Nix versions and CI runs
     them in the per-commit matrix with no coverage:
       ${builtins.concatStringsSep "\n    " unlistedVariants}
-    Add the suffix to ci/variants.nix.
+    Add the suffix to `variantSuffixes` in pynix/default.nix.
   ''
   {
     packages = {

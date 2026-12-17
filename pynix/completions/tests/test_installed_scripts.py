@@ -22,7 +22,7 @@ import pytest
 
 #: The escape character. A help screen carries colour; a completion script
 #: carries none. Read as a plain character and not as a pattern, because
-#: `tests/meta/test_ansi_regexes.py` keeps the ledger of files that may hold a
+#: `tests/meta/test_ansi_filtering.py` keeps the ledger of files that may hold a
 #: regular expression for this, and a gate does not need one.
 ESCAPE = "\x1b"
 

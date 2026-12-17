@@ -1,8 +1,8 @@
 """Run each documented example, so a change to the library cannot leave it stale.
 
 ``docs/libpynix/index.md`` points at these files rather than repeating them,
-for the reason ``docs/grpclib-transports/index.md`` gives: a script the suite
-runs breaks loudly, and a snippet written into a page does not break at all.
+because a script the suite runs breaks loudly, and a snippet written into a
+page does not break at all.
 """
 
 from __future__ import annotations

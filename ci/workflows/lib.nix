@@ -202,20 +202,19 @@ let
     };
 
   # A single cachix/install-nix-action (multi-user) install suffices for every
-  # job now: the test suite owns its own daemon and local store paths
-  # entirely (see pynix_testing.nix_environment), so the CI runner's own
-  # Nix install mode no longer affects what gets exercised. The remaining
-  # local/daemon axis lives in `--nix-test-backends`, not in how Nix itself
-  # was installed.
+  # job: the test suite owns its own daemon and local store paths entirely
+  # (see `huggorm.testing.environment`), so the CI runner's own Nix install
+  # mode does not change what the suite exercises. The local/daemon axis
+  # lives in `--nix-test-backends`, not in how Nix itself was installed.
   # **What the suite needs of the Nix that owns the store it writes to.**
-  # `huggorm.testing.environment.EXPERIMENTAL_FEATURES`, spelled here because a
-  # workflow cannot import Python.
+  # A copy of `huggorm.testing.environment.EXPERIMENTAL_FEATURES`, spelled
+  # here because a workflow cannot import Python. The copy lacks `fetch-tree`,
+  # which the Python list has (nixidae/nixidae#1958).
   #
   # A job that makes its own daemon does not read this: `_start_daemon` pins
-  # the same list on the command line so that daemon ignores the host. The
-  # macOS job has no private daemon -- `PYNIX_TEST_SYSTEM_STORE` puts it on
-  # the store of the machine -- so the installed Nix is the one that has to
-  # allow them.
+  # the Python list on the command line so that daemon ignores the host. No
+  # job sets `PYNIX_TEST_SYSTEM_STORE` (see the macOS job below), so each
+  # fixture makes its own daemon or opens a local store under a root.
   #
   # Measured: without it, `test_inproc_read_derivation_keeps_nested_input_drvs`
   # and its rpc twin fail on `builtins.outputOf` with "experimental Nix feature
@@ -329,18 +328,6 @@ let
             artifactName = "test-output-${version}";
             path = "\${{ github.workspace }}/test-gdb-output.log";
           })
-          # Uploaded on every run, not just a crash. The suite step inlines
-          # this into the log only when pytest died of a signal, which turned
-          # out to be the wrong trigger: the same suspected evaluator-state
-          # corruption also surfaces as an ordinary *test failure* (a value of
-          # the wrong type reaching nixpkgs' `env` type check, exit 1), and
-          # that path needs the same registration history to correlate
-          # against. As an artifact it costs no log space.
-          (steps.uploadArtifact {
-            name = "Upload Boehm GC thread registration log";
-            artifactName = "gc-thread-debug-${version}";
-            path = "\${{ github.workspace }}/gc-thread-debug.log";
-          })
           # **This is the only copy of a hang report that survives.**
           # `test_support.deadline` attaches the report to the `TimeoutError`,
           # and pytest renders that note in its end-of-run FAILURES section.
@@ -434,9 +421,9 @@ let
         # **This job runs what macOS can run, and skips the rest.** macOS is
         # the less capable platform and this repository cannot change that,
         # so a test that fails there for a reason it does not own is a test
-        # that must not run there. A marker of `pynix_testing.nix_markers`
-        # names each such capability, and the marker is what excludes the
-        # test. Issue #210.
+        # that must not run there. A marker excludes the test: the
+        # `nix_platform` marker of `huggorm.testing.environment` (for example
+        # `LINUX_CHROOT_BUILD`), or a `skipif` that names the reason. Issue #210.
         #
         # **It took the store of the machine until then, and that was a way
         # around the limit rather than a measurement of it.**
@@ -576,12 +563,6 @@ let
   # same in-process subset needs about 10 GB in one process and 297 MB forked,
   # and it runs in 16 seconds rather than 86. The whole suite forked: 2077
   # passed, 13 skipped, 3 GB peak, 12 minutes.
-  #
-  # `pynix_testing.nix_runtime` holds the rule, and
-  # `tests/meta/test_no_collector_rule.py` keeps it from going stale. Four
-  # tests skip separately, through the `boehm_gc` capability that `build_info`
-  # publishes: three measure the collector, and one abandons an evaluator in
-  # the middle of work that Nix will not stop, which no fork can bound.
   mkNoGCTestJob =
     {
       version,
@@ -680,11 +661,11 @@ let
   # existing.** It was written by hand until this file could read the
   # attribute set directly, and a gate that nobody added here ran nowhere.
   #
-  # `grpclib-transports` and `pytest-agent` are the odd ones out, each being a
-  # run rather than a static tool. Both are here rather than in the `test-*`
-  # matrix because both are version-independent: that matrix exists to run one
-  # suite against each supported Nix version, and neither subproject links Nix
-  # at all. Three copies of either would be three identical runs.
+  # Some gates are a run rather than a static tool, such as `libpynix` and
+  # `test-support`. They are here rather than in the `test-*` matrix because
+  # they are version-independent: that matrix exists to run one suite against
+  # each supported Nix version, and neither of those suites links Nix at all.
+  # Three copies of either would be three identical runs.
   mkStaticChecksJob =
     {
       ref ? null,

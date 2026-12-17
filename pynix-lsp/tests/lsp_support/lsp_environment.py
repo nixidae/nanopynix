@@ -25,7 +25,7 @@ from pytest_lsp import client_capabilities
 
 from pynix_lsp._handlers import PynixLanguageServer, create_server
 
-# `parents[1]` is the suite root, `pynix/tests/`. Issue #130 moved this
+# `parents[1]` is the suite root, `pynix-lsp/tests/`. Issue #130 moved this
 # module from `tests/support/`, where the same expression reached
 # `tests/` and needed a `pynix` component to get here.
 LSP_ASSETS_ROOT = Path(__file__).resolve().parents[1] / "test_lsp"
@@ -33,7 +33,7 @@ _logger = logging.getLogger(__name__)
 
 
 def asset(name: str) -> Path:
-    """Path to a checked-in LSP test fixture under ``pynix/tests/test_lsp/``."""
+    """Path to a checked-in LSP test fixture under ``pynix-lsp/tests/test_lsp/``."""
     return LSP_ASSETS_ROOT / name
 
 

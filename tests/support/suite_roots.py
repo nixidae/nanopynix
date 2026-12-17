@@ -65,8 +65,8 @@ SCANNED_ROOTS = SUITE_ROOTS + HELPER_ROOTS
 # The rest are caches and build output. `result` is a prefix and not a name, so
 # a caller has to test it separately; `_is_skipped` does.
 #
-# **This is not `skipDirs` from `nix/clean-source.nix`.** That set answers
-# "which directory does no derivation need". This one answers "which directory
+# **This is not the allow-list of `nix/source.nix`.** That one answers
+# "which file does a derivation need". This one answers "which directory
 # is not first-party source of this checkout", and the two disagree on purpose:
 # `.github` must reach a build and holds nothing for a scanner here.
 SKIP_DIRS = frozenset(
