@@ -8,8 +8,7 @@
   and changed it on every local run. Under a directory named here, a cache
   holds no file of a kind named here (`.pyc`, JSON reports, SQLite).
 
-  `.github` and `.assets` stay: the test runner reads the rendered workflows
-  (`tests/meta/test_ci_step_policy.py`).
+  `.assets` stays: the README reads its images.
 
   Prefer a project source over this one. A derivation that reads the whole
   repository rebuilds when any file of any project changes, which is what issue
@@ -42,7 +41,6 @@ let
   hiddenDirs = [
     ".assets"
     ".claude"
-    ".github"
     # `pynix-lsp/tests/test_lsp`: the editor configuration the suite reads.
     ".helix"
   ];
@@ -60,7 +58,6 @@ let
   dirs = [
     ".assets"
     ".claude"
-    ".github"
     "ci"
     "completion-spike"
     "docs"

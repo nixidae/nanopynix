@@ -19,8 +19,8 @@
 #    the 3347 lines of generated YAML, and the shell quoting and the GitHub
 #    expression syntax are interleaved there.
 #
-# `tests/meta/test_ci_step_policy.py` keeps the rule: a rendered `run:` is one
-# line, and a `${{ ... }}` expression reaches a step through `env:` only.
+# The rule: a rendered `run:` is one line, and a `${{ ... }}` expression
+# reaches a step through `env:` only. `CLAUDE.md` states it; no test checks it.
 #
 # Each script reads `$GITHUB_WORKSPACE` for the directory that artifacts go to,
 # and falls back to the working directory when that variable is absent, which
@@ -387,17 +387,6 @@ let
         sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
         # Prove it took, here rather than in the first test that needs it.
         unshare --user --map-root-user --mount --pid --fork --mount-proc true
-      '';
-    };
-
-    # The documentation build writes a store path, and `actions/upload-pages-
-    # artifact` needs a writable directory.
-    prepare-pages = mkStep {
-      name = "ci-prepare-pages";
-      runtimeInputs = with pkgs; [ coreutils ];
-      text = ''
-        mkdir -p public
-        cp -r --no-preserve=mode,ownership result/. public/
       '';
     };
 

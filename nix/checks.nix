@@ -61,7 +61,6 @@ let
       ../tests
       ../tools
       ../docs
-      ../ci
       # `scripts/` holds hand-written shell, which no gate read until
       # `check-shell` below. `writeShellApplication` shellchecks only the
       # scripts that it generates, and none of these is one of those.

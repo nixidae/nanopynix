@@ -11,8 +11,8 @@ let
   # The jobs last-green waits for. **The macOS job is not one of them.**
   # GitHub skips a job whose `needs` failed, and `continue-on-error` stops the
   # run from failing without making the job succeed, so a red macOS job would
-  # take last-green with it. That shape cost a docs deploy once already. Move
-  # the job in here when it is green and `continue-on-error` comes off.
+  # take last-green with it. Move the job in here when it is green and
+  # `continue-on-error` comes off.
   gatingTestJobs = workflow.mkMatrixTestJobs { } // {
     static-checks = cases.forGroup "static-checks" (workflow.mkStaticChecksJob { });
   };

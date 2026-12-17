@@ -68,7 +68,7 @@ SCANNED_ROOTS = SUITE_ROOTS + HELPER_ROOTS
 # **This is not the allow-list of `nix/source.nix`.** That one answers
 # "which file does a derivation need". This one answers "which directory
 # is not first-party source of this checkout", and the two disagree on purpose:
-# `.github` must reach a build and holds nothing for a scanner here.
+# `.assets` must reach a build and holds nothing for a scanner here.
 SKIP_DIRS = frozenset(
     {
         ".direnv",

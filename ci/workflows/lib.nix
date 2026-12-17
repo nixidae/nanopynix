@@ -1,11 +1,12 @@
 # Shared GitHub Actions job builders. Every workflow file imports it.
-# ci/render.py renders only on_*.nix, which is the Pages workflow; nixidae
-# renders the test workflows from `ciTestWorkflows` in default.nix.
+# nixidae renders the test workflows from `ciTestWorkflows` in default.nix.
+# pynix's own repository runs no workflow: nixidae's Pages workflow serves the
+# docs at https://nixidae.org/pynix/.
 #
 # **No step here carries a script.** Every `run:` is one line, and it calls
 # either one command or a package from `ci/steps.nix`. Every value that comes
 # from a workflow expression reaches a step through `env:`. `CLAUDE.md` gives
-# the rule and `tests/meta/test_ci_step_policy.py` keeps it.
+# the rule.
 {
   # This repository's default.nix, evaluated. nixidae passes the one it
   # built, so the workflows read the same sources.
@@ -33,8 +34,7 @@ let
     withTimeout
     ;
 
-  # Every workflow of this repository. nixidae renders the test workflows,
-  # and ci/render.py renders on_pages.nix here.
+  # Every workflow of this repository. nixidae renders them.
   inherit (ghalib) evalWorkflow;
 
   # The `cases` job, which evaluates `internal.ciCases` when a workflow runs,
@@ -146,29 +146,8 @@ let
     staticChecks = 20;
     # Three `sysctl` calls, behind one evaluation.
     sandbox = 10;
-    # The documentation build, and the copy of its output into `public/`.
-    docsBuild = 30;
-    docsPrepare = 10;
-    # An upload of the whole site, and then a wait on GitHub Pages. Both are
-    # out of our hands.
-    docsUpload = 15;
-    docsDeploy = 20;
-    # One `echo` of a value that `env` already holds. Issue #132.
-    docsGateReport = 2;
     # A fetch of one ref and a push of one ref. Issue #283.
     lastGreen = 5;
-    # `actions/deploy-pages` polls the Pages API, and it gives up on its own
-    # after `timeout` milliseconds. That limit defaults to ten minutes, which
-    # is below `docsDeploy` above, so the action decided the deadline and the
-    # job cap never applied. Measured, on two runs of the same site:
-    #
-    #     2026-08-06 11:12:23 -> 11:21:21   success, 8m58s
-    #     2026-08-06 14:52:37 -> 15:02:47   "Timeout reached, aborting!"
-    #
-    # A deployment of this site takes about nine minutes, so the default left
-    # one minute of margin. This raises the limit of the action, and keeps it
-    # under `docsDeploy` so that the job cap stays the outer bound.
-    docsDeployPollMs = 15 * 60 * 1000;
     # An upload to Codecov of one XML file.
     codecov = 10;
   };
@@ -704,17 +683,17 @@ let
   # and the person who needs that answer is the one bisecting. This job is
   # that answer, written by CI rather than by hand.
   #
-  # `gates` is the same list that a docs deploy waits for, and the argument
-  # for the list is the same: the macOS job is not in it, because
-  # `continue-on-error` lets the run conclude `success` while that job is red.
+  # The macOS job is not in `gates`, because `continue-on-error` lets the run
+  # conclude `success` while that job is red.
   # So this branch means "every gate that this repository trusts today". The
   # three runs of 2026-08-25 all concluded `success` with `test-darwin-nix_2_34`
   # red, which is exactly the case a plain reading of the run conclusion would
   # have got wrong.
   #
-  # **The condition is on the steps, and not on the job**, for the reason
-  # `mkDocsDeployJob` gives: an `if` on the job that does not name `success()`
-  # replaces the rule that every dependency succeeded. `skipped` counts
+  # **The condition is on the steps, and not on the job**, so that the job
+  # runs and records why it did not move the branch: an `if` on the job that
+  # does not name `success()` replaces the rule that every dependency
+  # succeeded. `skipped` counts
   # against as well, so a `workflow_dispatch` that selects a few jobs cannot
   # move the branch on the strength of jobs that never ran.
   #
@@ -758,106 +737,6 @@ let
         )
       ];
     };
-
-  mkDocsBuildJob =
-    {
-      needs ? [ ],
-      ref ? null,
-    }:
-    mkJob (
-      lib.optionalAttrs (needs != [ ]) { inherit needs; }
-      // {
-        steps = [
-          (steps.checkout { inherit ref; })
-        ]
-        ++ [
-          (steps.installNix { })
-          (steps.cachix { })
-          {
-            name = "Build documentation";
-            timeout-minutes = caps.docsBuild;
-            run = "nix build --file . docs.default --out-link result --print-build-logs --print-out-paths";
-          }
-          (steps.verifyClosure { name = "Verify docs closure"; })
-          (mkNixRunStep {
-            name = "Prepare Pages artifact";
-            attr = "prepare-pages";
-            cap = caps.docsPrepare;
-          })
-          {
-            uses = "actions/upload-pages-artifact@main";
-            timeout-minutes = caps.docsUpload;
-            "with" = {
-              path = "public";
-            };
-          }
-        ];
-      }
-    );
-
-  # **The deploy carries the gate, and it says when it does not run.**
-  # `gates` names the jobs that answer whether the code works. A skipped job
-  # reports nothing, so this job runs whatever they did and decides in a step:
-  # the run then holds the reason a deploy did not happen, rather than only
-  # the dependency graph. Issue #132.
-  mkDocsDeployJob =
-    {
-      needs,
-      gates ? [ ],
-    }:
-    mkJob {
-      needs = if gates == [ ] then needs else lib.toList needs ++ gates;
-      # It deploys an artifact another job built, and installs no Nix, so it
-      # has nothing to make room for.
-      ghanix.freeDiskSpace.enable = false;
-      permissions = {
-        pages = "write";
-        id-token = "write";
-      };
-      environment = {
-        name = "github-pages";
-        url = "\${{ steps.deployment.outputs.page_url }}";
-      };
-      concurrency = {
-        group = "pages";
-        cancel-in-progress = false;
-      };
-      steps = [
-        # The results of the jobs this one waits for, as one line of the run.
-        # A deploy that does not happen is otherwise a grey square, and a
-        # reader has to open the dependency graph to learn which job stopped
-        # it. `env` carries the expression, because a `run:` body holds none.
-        (withCond "\${{ always() }}" {
-          name = "Report what the gating jobs did";
-          timeout-minutes = caps.docsGateReport;
-          env = {
-            GATE_RESULTS = "\${{ join(needs.*.result, ' ') }}";
-          };
-          run = "echo \"the jobs this deploy waits for finished as: $GATE_RESULTS\"";
-        })
-        # **The gate is here, and not on the job.** An `if` on the job that
-        # does not name `success()` replaces the rule that every dependency
-        # must have succeeded, so the job runs whatever the matrix did. That
-        # is what lets the step above report; it is also what makes this
-        # condition necessary, or a red matrix would publish.
-        #
-        # `skipped` counts as a failure to pass. A dispatch that selects a
-        # few jobs leaves the rest skipped, and a deploy then rests on jobs
-        # that never ran.
-        (withCond
-          "\${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}"
-          {
-            name = "Deploy to GitHub Pages";
-            id = "deployment";
-            timeout-minutes = caps.docsDeploy;
-            uses = "actions/deploy-pages@main";
-            "with" = {
-              timeout = caps.docsDeployPollMs;
-            };
-          }
-        )
-      ];
-    };
 in
 {
   inherit
@@ -880,8 +759,6 @@ in
     mkAsanTestJob
     mkNoGCTestJob
     mkStaticChecksJob
-    mkDocsBuildJob
-    mkDocsDeployJob
     mkLastGreenJob
     ;
 
