@@ -86,7 +86,7 @@ let
   #
   # The spec matches the dev shell's, `docs` extra included, because
   # `docs/conf.py` imports sphinx.
-  pythonEnv = pythonSet.mkVirtualEnv "nanopynix-check-env" {
+  pythonEnv = pythonSet.mkVirtualEnv "pynix-check-env" {
     # zuban reads `libpynix/src` and `libpynix/tests`, and that suite
     # imports `argcomplete` and `pytest` directly.
     libpynix = [ "test" ];
@@ -169,7 +169,7 @@ let
 
   mkCheck =
     name: nativeBuildInputs: command:
-    runCommand "nanopynix-check-${name}" { inherit nativeBuildInputs; } ''
+    runCommand "pynix-check-${name}" { inherit nativeBuildInputs; } ''
       # Both tools want somewhere to write a cache, and the source is a
       # read-only store path.
       export HOME="$TMPDIR"
@@ -239,7 +239,7 @@ in
   # tree, and `cd`-ing into one would put a `pynix/` directory on `sys.path`
   # as a namespace portion for no reason.
   pynix-isolated =
-    runCommand "nanopynix-check-pynix-isolated" { nativeBuildInputs = [ pynixOnlyEnv ]; }
+    runCommand "pynix-check-pynix-isolated" { nativeBuildInputs = [ pynixOnlyEnv ]; }
       ''
         python - <<'EOF'
         import importlib.util

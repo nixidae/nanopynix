@@ -21,7 +21,7 @@
 # tooling -- ruff, zuban, treefmt and the rest -- is the dev shell's own
 # business, and the runner must not carry it. The Python environment is not
 # here either, because the two differ on purpose: the runner takes the
-# non-editable `nanopynix-test-env`, and the shell takes the editable one.
+# non-editable `pynix-test-env`, and the shell takes the editable one.
 {
   bashInteractive,
   coreutils,
@@ -78,7 +78,7 @@
   # none of them: the only subcommand its fetcher names is `symbolic-ref`.
   gitMinimal
 
-  # `pynix_lsp._tofu_core_schema` resolves `nanopynix-tofu-core-schema` off
+  # `pynix_lsp._tofu_core_schema` resolves `pynix-tofu-core-schema` off
   # PATH, so every core (non-provider) meta-argument hover and completion needs
   # it present. The released `pynix` app supplies it through its wrapper; these
   # two supply it here.

@@ -15,7 +15,7 @@ from typing import Final
 from huggorm import AsyncStore
 
 #: The helper, on ``PATH``. ``storeExecTool`` in ``default.nix`` builds it.
-STORE_EXEC_TOOL: Final = "nanopynix-store-exec"
+STORE_EXEC_TOOL: Final = "pynix-store-exec"
 
 
 @dataclass(frozen=True, slots=True)

@@ -81,7 +81,7 @@
           (
             each.${system}.packages
             // {
-              nanopynix-docs = each.${system}.docs.default;
+              pynix-docs = each.${system}.docs.default;
             }
           )
       );

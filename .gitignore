@@ -54,7 +54,7 @@ htmlcov
 
 # Logs of scripts/run-tests.sh. Inside the repository so that a run is easy to
 # find, and ignored so that it stays out of the source that every
-# nanopynix-tests-* derivation reads with `cd ${../.}`.
+# pynix-tests-* derivation reads with `cd ${../.}`.
 .test-runs/
 
 # Reports and diagnostics that a test run writes into the repository root.
@@ -66,7 +66,7 @@ coverage.xml
 junit.xml
 gc-thread-debug.log
 test-gdb-output.log
-nanopynix-test-store-paths.txt
+pynix-test-store-paths.txt
 
 # The three that the list above did not name. `ci/steps.nix` writes them into
 # the same directory, from the TSan legs: `tsan-output-<version>.log` at line

@@ -60,7 +60,7 @@ class CoreBlockSchema(BaseModel):
 
 _CORE_SCHEMA_ADAPTER = TypeAdapter(dict[str, CoreBlockSchema])
 _MEM_CACHE: dict[str, Mapping[str, CoreBlockSchema]] = {}
-_TOOL_BIN = "nanopynix-tofu-core-schema"
+_TOOL_BIN = "pynix-tofu-core-schema"
 
 
 async def get_core_schema(tofu_version: str) -> Mapping[str, CoreBlockSchema] | None:

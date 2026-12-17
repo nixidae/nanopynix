@@ -13,7 +13,7 @@
 #    these live beside `tests`, and CI runs the identical command:
 #
 #        nix build --file . internal.ciSteps.nix_2_34 --out-link result
-#        ./result/bin/nanopynix-ci suite
+#        ./result/bin/pynix-ci suite
 #
 # 4. **Changing it costs no re-render.** A `run:` body reaches CI only through
 #    the 3347 lines of generated YAML, and the shell quoting and the GitHub
@@ -75,8 +75,8 @@ let
   # The per-version steps
   # ---------------------------------------------------------------------------
 
-  # `nanopynix-tests-nix_2_34-tsan` -> "nix_2_34-tsan".
-  versionNames = map (lib.removePrefix "nanopynix-tests-") (builtins.attrNames tests);
+  # `pynix-tests-nix_2_34-tsan` -> "nix_2_34-tsan".
+  versionNames = map (lib.removePrefix "pynix-tests-") (builtins.attrNames tests);
 
   suffixOf = version: lib.findFirst (suffix: lib.hasSuffix suffix version) "" variantSuffixes;
 
@@ -92,7 +92,7 @@ let
   # version, because the variant is already in the job name.
   bareOf = version: lib.removeSuffix (suffixOf version) version;
 
-  runnerOf = version: lib.getExe' tests."nanopynix-tests-${version}" "nanopynix-tests";
+  runnerOf = version: lib.getExe' tests."pynix-tests-${version}" "pynix-tests";
 
   # The shape that every suite shares:
   # run the suite, keep the whole log, and then read that log for a report.
@@ -125,7 +125,7 @@ let
     { runner }:
     ''
       suite() {
-        local paths_to_delete="$GITHUB_WORKSPACE/nanopynix-test-store-paths.txt"
+        local paths_to_delete="$GITHUB_WORKSPACE/pynix-test-store-paths.txt"
         # A hang report, written the moment a test crosses its deadline.
         # `test_support.deadline` also attaches it to the `TimeoutError`, and
         # pytest renders that note only in its end-of-run FAILURES section.
@@ -346,9 +346,9 @@ let
     mkStep {
       # The same binary name for every version, because the attribute path
       # already carries the version: `ciSteps.nix_2_34-tsan` builds to
-      # `bin/nanopynix-ci`. Two derivations may share a name and differ by
+      # `bin/pynix-ci`. Two derivations may share a name and differ by
       # hash, so nothing collides, and a step reads the same on every job.
-      name = "nanopynix-ci";
+      name = "pynix-ci";
       runtimeInputs = with pkgs; [
         coreutils
         gnugrep
@@ -366,7 +366,7 @@ let
       '';
     };
 
-  # Keyed by the version name exactly as `nanopynixVersions` keys it, so
+  # Keyed by the version name exactly as `pynixVersions` keys it, so
   # `ciSteps.nix_2_34-tsan` needs no translation from the scope it tests.
   versionSteps = lib.genAttrs versionNames mkVersionStep;
 

@@ -12,15 +12,15 @@
 
 set -euo pipefail
 
-runner=${PYNIX_TSAN_RUNNER:-./result/bin/nanopynix-tests}
+runner=${PYNIX_TSAN_RUNNER:-./result/bin/pynix-tests}
 timeout_seconds=${PYNIX_TSAN_TIMEOUT:-240}
-work_dir=$(mktemp -d -t nanopynix-tsan-localstore-XXXXXX)
+work_dir=$(mktemp -d -t pynix-tsan-localstore-XXXXXX)
 store_root="$work_dir/store-root"
 log_file="$work_dir/pytest.log"
 
 if [[ ! -x $runner ]]; then
     echo "TSAN test runner is not executable: $runner" >&2
-    echo 'Build one first, for example: nix build .#nanopynix-tests-nix_2_34-tsan --out-link result' >&2
+    echo 'Build one first, for example: nix build .#pynix-tests-nix_2_34-tsan --out-link result' >&2
     exit 2
 fi
 

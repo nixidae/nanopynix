@@ -31,7 +31,7 @@ let
   #
   # `pytest-agent` is deliberately absent: it auto-activates on import, and
   # this runner is what CI executes.
-  pythonEnv = pythonSet.mkVirtualEnv "nanopynix-test-env" {
+  pythonEnv = pythonSet.mkVirtualEnv "pynix-test-env" {
     pynix = [ "test" ];
     # `testpaths` in the repository `pytest.ini` names `pynix-lsp/tests`, so
     # the runner collects that suite and needs the server and `pytest-lsp`.
@@ -42,7 +42,7 @@ let
   testPrefix = lib.optionalString (sanitizer != null) sanitizer.testPrefix;
 in
 (writeShellApplication {
-  name = "nanopynix-tests";
+  name = "pynix-tests";
   # `pythonEnv` is the one input that differs between the two consumers of
   # `suiteRuntime`: this runner takes the non-editable environment, and the
   # dev shell takes the editable one. Everything else is the shared list, so a

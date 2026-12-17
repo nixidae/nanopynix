@@ -21,7 +21,7 @@
 #
 #   scripts/run-tests.sh tests/gates
 #   scripts/run-tests.sh --wait tests/nanopynix/bindings -x
-#   scripts/run-tests.sh --label nogc --memory-max 4G --raw ./result/bin/nanopynix-tests tests
+#   scripts/run-tests.sh --label nogc --memory-max 4G --raw ./result/bin/pynix-tests tests
 #
 # `--wait` blocks and exits with the status of the run. The unit still owns the
 # work, so a kill of this script leaves the run alive; reattach with --status.
@@ -69,7 +69,7 @@ case "${1:-}" in
 --status | --stop)
     action=$1
     shift
-    unit="nanopynix-${1:-run}"
+    unit="pynix-${1:-run}"
     if [[ $action == --stop ]]; then
         systemctl --user stop "$unit.service"
         echo "stopped $unit" >&2
@@ -125,7 +125,7 @@ if [[ -z $label ]]; then
     label=$(printf '%s' "$1" | tr -c 'a-zA-Z0-9' '-' | sed 's/-\{2,\}/-/g; s/^-//; s/-$//')
     label=${label:-run}
 fi
-unit="nanopynix-$label"
+unit="pynix-$label"
 log="$log_dir/$unit.log"
 
 mkdir -p "$log_dir"

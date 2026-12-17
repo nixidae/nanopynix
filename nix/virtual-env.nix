@@ -29,7 +29,7 @@
   extraSpec ? { },
 }:
 
-pythonSet.mkVirtualEnv "nanopynix-dev-env" (
+pythonSet.mkVirtualEnv "pynix-dev-env" (
   {
     # The CLI layer, which issue #222 moved out of `pynix`. Already in the
     # venv as a dependency of `pynix`; named here for its `test` extra, so

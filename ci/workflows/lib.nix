@@ -292,7 +292,7 @@ let
     {
       inherit name;
       timeout-minutes = cap;
-      run = "./result/bin/nanopynix-ci ${subcommand}";
+      run = "./result/bin/pynix-ci ${subcommand}";
     };
 
   # The job-level environment of a test job: which step package to build.
@@ -393,7 +393,7 @@ let
   # **The reason this job earns a slot is #140.** Darwin is the one host in
   # this matrix that is clang with libc++, measured:
   #
-  #   nanopynixVersions.nix_2_34.huggorm-bindings.stdenv.cc.name
+  #   pynixVersions.nix_2_34.huggorm-bindings.stdenv.cc.name
   #     -> clang-wrapper-21.1.8
   #   ...stdenv.cc.libcxx.name  -> libcxx-21.1.6+apple-sdk-26.5
   #

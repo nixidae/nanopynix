@@ -350,7 +350,7 @@ let
         pynixNonEditableDevEnv = final.callPackage ./nix/virtual-env.nix {
           inherit (final) pythonSet;
         };
-        nanopynix-docs = final.callPackage ./nix/docs.nix { };
+        pynix-docs = final.callPackage ./nix/docs.nix { };
         # An attrset of derivations, not one derivation, so a failing
         # run names the gate. `flake.nix` puts it under `checks`; the
         # `packages` filter drops it, which is what we want.
@@ -372,16 +372,14 @@ let
   # `stable` and `latest` mean what the nixpkgs pin's `nixVersions` calls
   # them; huggorm's `lib.aliases` name each one's lane. The defaults below
   # are `latest`, huggorm's `defaultLane`.
-  nanopynixVersions = lanes // {
+  pynixVersions = lanes // {
     stable = lanes.${huggorm.lib.aliases.stable};
     latest = lanes.${huggorm.lib.aliases.latest};
   };
 
-  # Per-version test runners, exposed individually as `nanopynix-tests-<name>`
+  # Per-version test runners, exposed individually as `pynix-tests-<name>`
   # flake packages so CI can build/run each Nix version in its own job.
-  tests = lib.mapAttrs' (
-    name: value: lib.nameValuePair "nanopynix-tests-${name}" value.testRunner
-  ) lanes;
+  tests = lib.mapAttrs' (name: value: lib.nameValuePair "pynix-tests-${name}" value.testRunner) lanes;
 
   # Every suffix that huggorm's `lanes` give a variant scope.
   #
@@ -434,7 +432,7 @@ let
   # the loss with nothing left to catch it.
   ciVersionMatrix =
     let
-      names = map (lib.removePrefix "nanopynix-tests-") (builtins.attrNames tests);
+      names = map (lib.removePrefix "pynix-tests-") (builtins.attrNames tests);
     in
     {
       regular = builtins.filter (name: !hasKnownSuffix name) names;
@@ -491,7 +489,7 @@ lib.throwIf (unlistedVariants != [ ])
       # `pytest-agent` is built in this repository's `pythonSet`. A
       # consumer venv names it in its own spec (`pytest-agent = [ ];`)
       # instead: a package of one builders set does not resolve in another.
-      inherit (nanopynixVersions.latest)
+      inherit (pynixVersions.latest)
         pynix
         pynix-lsp
         libpynix
@@ -500,28 +498,28 @@ lib.throwIf (unlistedVariants != [ ])
         ;
       inherit tofuCoreSchemaTool storeExecTool;
       pynix-review = pynix-review.packages.default;
-      default = nanopynixVersions.latest.pynix;
+      default = pynixVersions.latest.pynix;
     };
     # Its own packages, checks, docs and shell: `pynix-review/default.nix`.
     inherit pynix-review;
     lib = {
       # `pythonSetWith` seeds the set from the consumer's pyproject.toml too,
       # the only point at which a nixpkgs package can enter.
-      inherit (nanopynixVersions.latest) pythonSet pythonSetWith;
+      inherit (pynixVersions.latest) pythonSet pythonSetWith;
       # Its `caBundle` wrapper lets a program that initialises OpenSSL at
       # import start in a build sandbox, which has no trust store. Issue #62.
       inherit mkApp;
     };
     nixosModules = { };
     easykubenixModules = { };
-    docs.default = nanopynixVersions.latest.nanopynix-docs;
+    docs.default = pynixVersions.latest.pynix-docs;
 
     # Not public: the names may change without notice.
     internal = {
       inherit
         sources
         pkgs
-        nanopynixVersions
+        pynixVersions
         pyproject-nix
         tests
         experiments
@@ -533,16 +531,16 @@ lib.throwIf (unlistedVariants != [ ])
       # nix build --file . internal.linuxBuilder.manifest
       linuxBuilder = import ./nix/linux-builder {
         inherit pkgs sources;
-        inherit (nanopynixVersions.latest) pynix;
+        inherit (pynixVersions.latest) pynix;
       };
-      inherit (nanopynixVersions.latest)
+      inherit (pynixVersions.latest)
         pynixDevEnv
         pynixNonEditableDevEnv
         nonEditableShell
         ;
     };
 
-    inherit (nanopynixVersions.latest) shell checks;
+    inherit (pynixVersions.latest) shell checks;
 
     # The workflows that run the tests. nixidae renders each one to
     # `.github/workflows/nanopynix-<name>.yml`. They read this repository
@@ -561,6 +559,6 @@ lib.throwIf (unlistedVariants != [ ])
 
     # One scope per huggorm lane, plus `stable` and `latest`, which this file
     # names. Every huggorm dependant in nixidae keys its own `lanes` on these
-    # names (nixidae/nixidae#1108). `nanopynixVersions` is the same set.
-    lanes = nanopynixVersions;
+    # names (nixidae/nixidae#1108). `pynixVersions` is the same set.
+    lanes = pynixVersions;
   }

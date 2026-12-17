@@ -1,4 +1,4 @@
-/* nanopynix-store-exec -- run a program out of a relocated ("diverted") Nix
+/* pynix-store-exec -- run a program out of a relocated ("diverted") Nix
  * store, with that store visible at its own logical path.
  *
  * Why this exists
@@ -40,7 +40,7 @@
  *
  * Usage
  * -----
- *   nanopynix-store-exec <storeDir> <realStoreDir> <prog> [args...]
+ *   pynix-store-exec <storeDir> <realStoreDir> <prog> [args...]
  *
  * `prog` is resolved through PATH *after* the store is in place, and becomes
  * argv[0] of the exec'd process. When storeDir and realStoreDir are the same
@@ -65,7 +65,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#define PROG "nanopynix-store-exec"
+#define PROG "pynix-store-exec"
 
 /* Exit codes follow the shell's convention for exec failures, so a caller can
  * tell "the helper could not set up" (126) from "the program is not there"
@@ -191,7 +191,7 @@ static void chroot_with_store(const char *store_dir, const char *real_store_dir)
      * did so because /tmp is the wrong place (or not writable) here. */
     if (tmp_root == NULL || tmp_root[0] != '/')
         tmp_root = "/tmp";
-    if (asprintf(&tmp_template, "%s/nanopynix-store-exec.XXXXXX", tmp_root) == -1)
+    if (asprintf(&tmp_template, "%s/pynix-store-exec.XXXXXX", tmp_root) == -1)
         fail_msg("out of memory");
 
     tmp_dir = mkdtemp(tmp_template);

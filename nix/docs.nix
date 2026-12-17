@@ -10,7 +10,7 @@ callPackage ./shared/sphinx-site.nix { } {
   # come from the store. `pynix` here is the *library* out of the package set,
   # not the `mkApplication` wrapper of the same name in default.nix -- autodoc
   # imports modules, and an application exposes only `bin/`.
-  pythonEnv = pythonSet.mkVirtualEnv "nanopynix-docs-env" {
+  pythonEnv = pythonSet.mkVirtualEnv "pynix-docs-env" {
     pynix = [ "docs" ];
   };
   # The logo the pages link, the sources `docs/conf.py` and
