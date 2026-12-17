@@ -53,7 +53,7 @@ from argparse_manpage.manpage import Manpage  # type: ignore[import-not-found]  
 from pynix import root_parser
 
 #: The NAME text of the root page. The parser's own description is the group
-#: help, "pynix — nanopynix CLI", which would read "pynix - pynix — ...". One
+#: help, "pynix — a Nix CLI in Python", which would read "pynix - pynix — ...". One
 #: line, lifted from the first paragraph of docs/pynix/index.md.
 _ROOT_DESCRIPTION = "command-line tool for Nix"
 

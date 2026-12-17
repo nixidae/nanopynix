@@ -224,7 +224,7 @@ def exec_program(resolved: ResolvedProgram, args: list[str]) -> None:
     try:
         if resolved.exec_prefix:
             argv = [*resolved.exec_prefix, resolved.program, *args]
-            os.execvp(argv[0], argv)  # noqa: S606 -- the helper that nanopynix ships; see nanopynix.store_exec
+            os.execvp(argv[0], argv)  # noqa: S606 -- the store-exec helper; see pynix._store_layout
         else:
             os.execv(resolved.program, [resolved.program, *args])  # noqa: S606 -- a store path this process just built
     except OSError as exc:

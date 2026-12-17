@@ -146,7 +146,7 @@ async def run_shell(command: Shell) -> None:
     try:
         if environment.exec_prefix:
             prefixed = [*environment.exec_prefix, *argv]
-            os.execvp(prefixed[0], prefixed)  # noqa: S606 -- the helper that nanopynix ships; see nanopynix.store_exec
+            os.execvp(prefixed[0], prefixed)  # noqa: S606 -- the store-exec helper; see pynix._store_layout
         os.execvp(argv[0], argv)  # noqa: S606 -- the caller's own command, found on the PATH built above
     except OSError as exc:
         error_exit(f"unable to execute '{argv[0]}': {exc.strerror}", cause=exc)

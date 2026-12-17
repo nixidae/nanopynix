@@ -1,4 +1,4 @@
-# nanopynix
+# pynix
 
 A Nix CLI in Python (`pynix`), its command-line layer (`libpynix`), and its
 language server (`pynix-lsp`), built on huggorm's bindings.

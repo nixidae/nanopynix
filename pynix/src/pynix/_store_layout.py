@@ -2,8 +2,8 @@
 
 A store opened with a root reports logical ``/nix/store/...`` paths while the
 bytes live under that root. Reading a reported path finds nothing, and running
-one needs nanopynix's store-exec helper. :mod:`nanopynix.store_exec` gives the
-reason at length.
+one needs the store-exec helper, ``pynix-store-exec``.
+``tools/store-exec/store-exec.c`` gives the reason at length.
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ class StoreLayout:
         return self.real_store_dir + path[len(self.store_dir) :]
 
     def exec_prefix(self) -> list[str]:
-        """An argv prefix that makes the store's paths runnable, as
-        ``nanopynix.store_exec_prefix`` gives it. Empty for an ordinary store.
+        """An argv prefix that makes the store's paths runnable. Empty for an
+        ordinary store.
 
         Raises ``RuntimeError`` for a relocated store when the helper is not on
         ``PATH``: an empty prefix there fails later, on a valid store path.

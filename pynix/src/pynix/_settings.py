@@ -224,7 +224,7 @@ def darwin_builder_snapshot_option() -> str | None:
 def linux_builder_guest_option() -> str | None:
     value: str | None = option(
         "The manifest of the --linux-builder guest: the store path that "
-        "`nix build --file nanopynix internal.linuxBuilder.manifest` prints. For debugging: "
+        "`nix build --file pynix internal.linuxBuilder.manifest` prints. For debugging: "
         "PYNIX_LINUX_BUILDER_DEBUG=1 sends the guest journal to console.log and keeps the VM's "
         "directory; PYNIX_LINUX_BUILDER_NESTED=1 or 0 forces nested virtualization on or off."
     )

@@ -506,7 +506,7 @@ def document(
         "type": "application",
         "name": "pynix",
         "version": tool_version,
-        "description": "Nix CLI built on nanopynix",
+        "description": "Nix CLI built on huggorm",
         "licenses": [{"license": {"id": "Apache-2.0"}}],
         "externalReferences": [{"type": "website", "url": "https://github.com/nixidae/pynix"}],
     }

@@ -1,9 +1,8 @@
 # pynix
 
-`pynix` is a command-line tool for Nix built on top of `nanopynix` — store
+`pynix` is a command-line tool for Nix built on top of `huggorm` — store
 inspection and garbage collection, derivation/flake evaluation, and build
-orchestration, all through nanopynix's worker instead of shelling out to
-`nix`.
+orchestration, all through huggorm instead of shelling out to `nix`.
 
 ```{toctree}
 :maxdepth: 2

@@ -186,9 +186,9 @@ def _exec_bash(rc_path: Path, *, interactive: bool, shell: InteractiveShell | No
             os.execvp("bash", ["bash", *tail])  # noqa: S606, S607 -- the bare name is the point: it is what `nix develop` falls back to at develop.cc:642
         elif shell.exec_prefix:
             # The helper takes the program as its own argument, so there is no
-            # argv[0] of ours to set. See nanopynix.store_exec.
+            # argv[0] of ours to set. See pynix._store_layout.
             argv = [*shell.exec_prefix, shell.path, *tail]
-            os.execvp(argv[0], argv)  # noqa: S606 -- the helper that nanopynix ships, resolved off PATH like the rest of its tools
+            os.execvp(argv[0], argv)  # noqa: S606 -- the store-exec helper, resolved off PATH like the rest of the tools
         else:
             os.execv(shell.path, ["bash", *tail])  # noqa: S606 -- an absolute store path that this process just built, and argv[0] is bash as at develop.cc:698
     except OSError as exc:

@@ -105,7 +105,7 @@ class Manifest:
             if not await AnyioPath(needed).exists():
                 msg = (
                     f"the Linux builder guest of {path} is not in the store ({needed} is missing); "
-                    "build it again with `nix build --file nanopynix internal.linuxBuilder.manifest`"
+                    "build it again with `nix build --file pynix internal.linuxBuilder.manifest`"
                 )
                 raise LinuxBuilderError(msg)
 
@@ -302,7 +302,7 @@ def requested_guest(*, guest: str | None, store_named: bool) -> str:
     if guest is None:
         error_exit(
             "--linux-builder needs --linux-builder-guest or PYNIX_LINUX_BUILDER_GUEST: "
-            "the path that `nix build --file nanopynix internal.linuxBuilder.manifest` prints"
+            "the path that `nix build --file pynix internal.linuxBuilder.manifest` prints"
         )
     return guest
 

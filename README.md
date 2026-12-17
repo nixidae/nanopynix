@@ -1,4 +1,4 @@
-# nanopynix
+# pynix
 
 [![Documentation](https://img.shields.io/badge/docs-nixidae.github.io-blue)](https://nixidae.github.io/pynix/)
 [![codecov](https://codecov.io/gh/nixidae/nanopynix/graph/badge.svg)](https://codecov.io/gh/nixidae/nanopynix)

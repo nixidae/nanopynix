@@ -49,7 +49,7 @@ from pynix.why_depends import WhyDepends
 # 647 modules where a release build loads 202. Issues #107 and #123.
 Pynix = group(
     "pynix",
-    help="pynix — nanopynix CLI",
+    help="pynix — a Nix CLI in Python",
     subcommands=[
         Build,
         Config,
