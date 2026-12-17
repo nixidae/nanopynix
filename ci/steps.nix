@@ -139,19 +139,19 @@ let
         rm -f "$paths_to_delete" "$hang_report_log"
 
         local status=0
-        # NANOPYNIX_COVERAGE rather than pytest-cov's --cov: the runner then
+        # PYNIX_COVERAGE rather than pytest-cov's --cov: the runner then
         # measures with `coverage run` and combines after pytest exits.
         # pytest-cov combines *inside* the run, alongside live evaluator
         # threads and forkserver workers, and that combine intermittently
         # failed with "database is locked" -- exit 3 on a job whose tests had
         # all passed. See nix/tests.nix.
-        env NANOPYNIX_CORE_DEBUG=1 \
+        env PYNIX_CORE_DEBUG=1 \
             PYTHONDONTWRITEBYTECODE=1 \
             COVERAGE_FILE="$GITHUB_WORKSPACE/.coverage" \
-            NANOPYNIX_COVERAGE=1 \
-            NANOPYNIX_COVERAGE_XML="$GITHUB_WORKSPACE/coverage.xml" \
-            NANOPYNIX_TEST_DELETE_PATHS_FILE="$paths_to_delete" \
-            NANOPYNIX_HANG_REPORT_FILE="$hang_report_log" \
+            PYNIX_COVERAGE=1 \
+            PYNIX_COVERAGE_XML="$GITHUB_WORKSPACE/coverage.xml" \
+            PYNIX_TEST_DELETE_PATHS_FILE="$paths_to_delete" \
+            PYNIX_HANG_REPORT_FILE="$hang_report_log" \
           ${runner} ${quote baseArgs} \
           --junitxml="$GITHUB_WORKSPACE/junit.xml" \
           2>&1 | tee "$GITHUB_WORKSPACE/test-gdb-output.log" || status=$?
@@ -198,27 +198,27 @@ let
   # longer deadline. 300 is the middle ground. See issue #61.
   kindEnv = {
     regular = [
-      "NANOPYNIX_CORE_DEBUG=1"
+      "PYNIX_CORE_DEBUG=1"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     ubsan = [
-      "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_TEST_SANITIZER=ubsan"
+      "PYNIX_CORE_DEBUG=1"
+      "PYNIX_TEST_SANITIZER=ubsan"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     asan = [
-      "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_TEST_TIMEOUT=300"
-      "NANOPYNIX_TEST_SANITIZER=asan"
+      "PYNIX_CORE_DEBUG=1"
+      "PYNIX_TEST_TIMEOUT=300"
+      "PYNIX_TEST_SANITIZER=asan"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     nogc = [
-      "NANOPYNIX_CORE_DEBUG=1"
+      "PYNIX_CORE_DEBUG=1"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
     tsan = [
-      "NANOPYNIX_CORE_DEBUG=1"
-      "NANOPYNIX_TEST_SANITIZER=tsan"
+      "PYNIX_CORE_DEBUG=1"
+      "PYNIX_TEST_SANITIZER=tsan"
       "PYTHONDONTWRITEBYTECODE=1"
     ];
   };

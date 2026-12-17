@@ -12,8 +12,8 @@
 
 set -euo pipefail
 
-runner=${NANOPYNIX_TSAN_RUNNER:-./result/bin/nanopynix-tests}
-timeout_seconds=${NANOPYNIX_TSAN_TIMEOUT:-240}
+runner=${PYNIX_TSAN_RUNNER:-./result/bin/nanopynix-tests}
+timeout_seconds=${PYNIX_TSAN_TIMEOUT:-240}
 work_dir=$(mktemp -d -t nanopynix-tsan-localstore-XXXXXX)
 store_root="$work_dir/store-root"
 log_file="$work_dir/pytest.log"
@@ -44,7 +44,7 @@ run_selection() {
     if direnv exec . timeout "$timeout_seconds" \
         unshare --user --map-root-user --mount --pid --fork --mount-proc \
         env "NIX_REMOTE=local?root=$store_root" \
-            NANOPYNIX_CORE_DEBUG=1 \
+            PYNIX_CORE_DEBUG=1 \
             PYTHONDONTWRITEBYTECODE=1 \
             "$runner" --verbose --tb=short -rsxXfE --capture=no --run-temp-store-builds \
             -m "$selection" "$@" \

@@ -11,12 +11,10 @@ gave six lines between them, so the only next step was to run CI again.
 :func:`~test_support.hang_report.hang_report` names the tasks and threads that
 were still alive, which is the difference between evidence and a re-run.
 
-**The environment variable keeps its ``NANOPYNIX_`` name.** This module is not
-nanopynix-specific and the name says otherwise, but `ci/steps.nix` sets
-``NANOPYNIX_TEST_TIMEOUT=300`` for the sanitized jobs, where everything is
-slower. Renaming it here would leave that line setting a variable nothing
-reads, and the sanitized jobs would silently fall back to 120 seconds. Read
-that line before changing this one.
+**`ci/steps.nix` sets ``PYNIX_TEST_TIMEOUT=300`` for the sanitized jobs**,
+where everything is slower. Rename the variable here alone and that line sets
+a variable nothing reads, and the sanitized jobs silently fall back to 120
+seconds. Rename both or neither.
 
 **The report also goes to a file, and that is not redundant.** A note on the
 exception reaches a log only through pytest's end-of-run FAILURES section, and
@@ -25,7 +23,7 @@ hanging for 120 s each spend 12 of those, so pytest never reaches that section
 and the report is lost exactly when it matters. Issue #271 has run on CI many
 times and no hang report of it has ever reached a log.
 
-``NANOPYNIX_HANG_REPORT_FILE`` names a file that the job's upload step
+``PYNIX_HANG_REPORT_FILE`` names a file that the job's upload step
 collects. That step carries ``if: !cancelled()`` and the job timeout is far
 above the step timeout, so it still runs after the suite step is killed.
 """
@@ -42,12 +40,12 @@ import anyio
 from test_support.hang_report import hang_report
 
 #: Seconds an async test may run before the wrapper fails it.
-ASYNC_TEST_TIMEOUT = float(os.environ.get("NANOPYNIX_TEST_TIMEOUT", "120"))
+ASYNC_TEST_TIMEOUT = float(os.environ.get("PYNIX_TEST_TIMEOUT", "120"))
 
 #: Names a file that collects each hang report, so one survives a killed step.
 #: ``ci/steps.nix`` sets it. Nothing is written when it is unset, which is the
 #: local default.
-HANG_REPORT_FILE_VAR = "NANOPYNIX_HANG_REPORT_FILE"
+HANG_REPORT_FILE_VAR = "PYNIX_HANG_REPORT_FILE"
 
 
 def _record(report: str, test: str) -> None:

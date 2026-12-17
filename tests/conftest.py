@@ -51,7 +51,7 @@ def _save_coverage_before_hard_exit() -> None:
     Coverage running at all is optional, so a missing instance is normal, not
     an error.
     """
-    if not os.environ.get("NANOPYNIX_COVERAGE"):
+    if not os.environ.get("PYNIX_COVERAGE"):
         return
     current = coverage.Coverage.current()
     if current is None:

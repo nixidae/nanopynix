@@ -93,7 +93,7 @@
 ]
 # `nanopynix.store_exec_prefix` resolves this off PATH. Every Nix session in
 # the suite runs against a *relocated* store unless
-# `NANOPYNIX_TEST_SYSTEM_STORE` says otherwise, so without it the terranix LSP
+# `PYNIX_TEST_SYSTEM_STORE` says otherwise, so without it the terranix LSP
 # scenarios cannot exec `tofu` at all.
 #
 # Empty off Linux, where the tool does not exist. `default.nix` says why, and

@@ -213,7 +213,7 @@ let
   #
   # A job that makes its own daemon does not read this: `_start_daemon` pins
   # the same list on the command line so that daemon ignores the host. The
-  # macOS job has no private daemon -- `NANOPYNIX_TEST_SYSTEM_STORE` puts it on
+  # macOS job has no private daemon -- `PYNIX_TEST_SYSTEM_STORE` puts it on
   # the store of the machine -- so the installed Nix is the one that has to
   # allow them.
   #
@@ -440,7 +440,7 @@ let
         #
         # **It took the store of the machine until then, and that was a way
         # around the limit rather than a measurement of it.**
-        # `NANOPYNIX_TEST_SYSTEM_STORE` pointed every fixture at
+        # `PYNIX_TEST_SYSTEM_STORE` pointed every fixture at
         # `/nix/store`, which is not diverted, so a build was a plain build.
         # It also made the job write to the store of the runner, and it hid
         # which tests really need a capability that macOS lacks. The variable

@@ -105,7 +105,7 @@ def test_hang_report_joins_both_halves_and_names_the_deadline() -> None:
 
 
 def test_the_deadline_keeps_its_sub_second_value() -> None:
-    """A short ``NANOPYNIX_TEST_TIMEOUT`` printed "the 0s deadline".
+    """A short ``PYNIX_TEST_TIMEOUT`` printed "the 0s deadline".
 
     That reads as a broken report rather than as the deadline the run asked
     for, and a short deadline is exactly what someone reproducing a hang sets.

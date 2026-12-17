@@ -59,7 +59,7 @@ in
     # construction blind to anything that needs a command to get a *fresh*
     # process, store handle or evaluator. That trade belongs in the local
     # edit-run loop, not in the run that decides whether a change is good.
-    export NANOPYNIX_TEST_FAITHFUL_SESSIONS=1
+    export PYNIX_TEST_FAITHFUL_SESSIONS=1
   ''
   # Every variant's rules live in huggorm's `nix/sanitizer.nix`, beside
   # how the variant is built.
@@ -81,7 +81,7 @@ in
     # is a plain pytest run, so the documented local `pytest --cov` workflow
     # is untouched.
     pytest_cmd=(${testPrefix}python -m pytest -p no:cacheprovider)
-    if [ -n "''${NANOPYNIX_COVERAGE:-}" ]; then
+    if [ -n "''${PYNIX_COVERAGE:-}" ]; then
       pytest_cmd=(${testPrefix}python -m coverage run -m pytest -p no:cacheprovider)
     fi
 
@@ -89,15 +89,15 @@ in
     # swallowing it: a broken coverage pipeline should be visible, just not
     # by destroying an otherwise-complete test result.
     finish_coverage() {
-      [ -n "''${NANOPYNIX_COVERAGE:-}" ] || return 0
+      [ -n "''${PYNIX_COVERAGE:-}" ] || return 0
       python -m coverage combine || return $?
       python -m coverage report --show-missing || return $?
-      if [ -n "''${NANOPYNIX_COVERAGE_XML:-}" ]; then
-        python -m coverage xml -o "$NANOPYNIX_COVERAGE_XML" || return $?
+      if [ -n "''${PYNIX_COVERAGE_XML:-}" ]; then
+        python -m coverage xml -o "$PYNIX_COVERAGE_XML" || return $?
       fi
     }
 
-    if [ -n "''${NANOPYNIX_CORE_DEBUG:-}" ]; then
+    if [ -n "''${PYNIX_CORE_DEBUG:-}" ]; then
       # Run at full speed (no ptrace attached -- a live gdb/strace attach
       # changes scheduling/timing enough to mask race-condition crashes).
       # Only on an actual crash do we reach for gdb, post-mortem, against
@@ -105,7 +105,7 @@ in
       # non-CWD-relative kernel.core_pattern (set by CI) so we don't need to
       # change directory -- that would break relative pytest path args.
       ulimit -c unlimited
-      core_glob="''${NANOPYNIX_CORE_GLOB:-/tmp/core.*}"
+      core_glob="''${PYNIX_CORE_GLOB:-/tmp/core.*}"
       status=0
       "''${pytest_cmd[@]}" "$@" || status=$?
       if [ "$status" -gt 128 ]; then
@@ -128,10 +128,10 @@ in
           # is the diagnosis. `bt` rather than `bt full`: this closure is
           # stripped, so `full` only adds a "No symbol table info available."
           # line per frame -- it multiplies the volume without adding detail.
-          # Raise NANOPYNIX_CORE_BT_FRAMES/_LINES to widen either when a crash
+          # Raise PYNIX_CORE_BT_FRAMES/_LINES to widen either when a crash
           # genuinely needs more than the default.
-          frames="''${NANOPYNIX_CORE_BT_FRAMES:-64}"
-          max_lines="''${NANOPYNIX_CORE_BT_LINES:-2000}"
+          frames="''${PYNIX_CORE_BT_FRAMES:-64}"
+          max_lines="''${PYNIX_CORE_BT_LINES:-2000}"
           gdb_log=$(mktemp)
           # No explicit executable argument -- gdb resolves the exact binary
           # from the core file's own recorded path. Passing python's PATH
@@ -159,7 +159,7 @@ in
           total_lines=$(wc -l <"$gdb_log")
           head -n "$max_lines" "$gdb_log" >&2
           if [ "$total_lines" -gt "$max_lines" ]; then
-            echo "=== $((total_lines - max_lines)) further backtrace lines suppressed (NANOPYNIX_CORE_BT_LINES=$max_lines) ===" >&2
+            echo "=== $((total_lines - max_lines)) further backtrace lines suppressed (PYNIX_CORE_BT_LINES=$max_lines) ===" >&2
           fi
           rm -f "$gdb_log"
         else

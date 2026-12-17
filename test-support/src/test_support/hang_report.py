@@ -269,7 +269,7 @@ def hang_report(seconds: float) -> str:
     """The whole report, for :meth:`BaseException.add_note`."""
     return "\n".join(
         (
-            # `:g` and not `:.0f`: a run with NANOPYNIX_TEST_TIMEOUT below one
+            # `:g` and not `:.0f`: a run with PYNIX_TEST_TIMEOUT below one
             # second reported "the 0s deadline", which reads as a bug in the
             # report rather than as the deadline the run asked for.
             f"--- state at the {seconds:g}s deadline (tests/support/hang_report.py, #44) ---",

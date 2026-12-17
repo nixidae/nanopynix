@@ -56,7 +56,7 @@ DESCRIPTOR_LIMIT = 2048
 #: Set this to a number to pin a different soft limit, or to ``0`` to leave the
 #: limit alone. A suite that really needs more descriptors says so here rather
 #: than by editing the constant above.
-DESCRIPTOR_LIMIT_ENV_VAR = "NANOPYNIX_TEST_DESCRIPTOR_LIMIT"
+DESCRIPTOR_LIMIT_ENV_VAR = "PYNIX_TEST_DESCRIPTOR_LIMIT"
 
 
 def keep_the_process_inside_an_fd_set() -> None:
@@ -81,7 +81,7 @@ def keep_the_process_inside_an_fd_set() -> None:
 
     A soft limit of 2048 gives Nix a 256-entry cache and leaves the rest of an
     ``fd_set`` for the stores, the sockets and the pipes. Measured on
-    ``pynix/tests`` with ``NANOPYNIX_TEST_FAITHFUL_SESSIONS=1`` and Nix 2.35:
+    ``pynix/tests`` with ``PYNIX_TEST_FAITHFUL_SESSIONS=1`` and Nix 2.35:
     628 descriptors at the peak before, and the whole-repository run on CI
     went past 1024.
 

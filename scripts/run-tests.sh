@@ -29,13 +29,13 @@
 set -euo pipefail
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-log_dir=${NANOPYNIX_RUN_LOG_DIR:-$repo_root/.test-runs}
+log_dir=${PYNIX_RUN_LOG_DIR:-$repo_root/.test-runs}
 
 label=""
 wait_for_it=0
 raw=0
 memory_max=""
-cpu_weight=${NANOPYNIX_RUN_CPU_WEIGHT:-50}
+cpu_weight=${PYNIX_RUN_CPU_WEIGHT:-50}
 
 usage() {
     cat >&2 <<'EOF'
@@ -79,7 +79,7 @@ case "${1:-}" in
         -p ActiveState -p SubState -p Result -p ExecMainStatus -p ExecMainStartTimestamp >&2
     show_peak "$unit"
     echo "--- tail of $log_dir/$unit.log ---" >&2
-    tail -n "${NANOPYNIX_RUN_TAIL:-40}" "$log_dir/$unit.log" >&2 || true
+    tail -n "${PYNIX_RUN_TAIL:-40}" "$log_dir/$unit.log" >&2 || true
     exit 0
     ;;
 -h | --help)
@@ -183,7 +183,7 @@ status=0
 systemd-run "${systemd_args[@]}" -- "${command[@]}" || status=$?
 
 if ((wait_for_it)); then
-    tail -n "${NANOPYNIX_RUN_TAIL:-40}" "$log" >&2 || true
+    tail -n "${PYNIX_RUN_TAIL:-40}" "$log" >&2 || true
     show_peak "$unit"
     exit "$status"
 fi

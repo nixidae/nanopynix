@@ -1,6 +1,6 @@
 """Tests for the file that collects a hang report.
 
-`test_support.deadline` writes each report to `NANOPYNIX_HANG_REPORT_FILE`
+`test_support.deadline` writes each report to `PYNIX_HANG_REPORT_FILE`
 as well as attaching it to the exception. The file is the only copy that
 survives a CI step which is killed before pytest prints its FAILURES section,
 and that is the case the whole mechanism exists for.

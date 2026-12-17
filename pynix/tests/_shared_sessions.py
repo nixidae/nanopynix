@@ -14,7 +14,7 @@ run their real code, still forward logs per invocation, and still see a real
 Nix -- they just stop paying for a cold evaluator each time.
 
 **This trades fidelity for speed, and that trade is deliberately not made in
-CI.** Setting ``NANOPYNIX_TEST_FAITHFUL_SESSIONS`` restores the per-command
+CI.** Setting ``PYNIX_TEST_FAITHFUL_SESSIONS`` restores the per-command
 behaviour exactly, and CI sets it: the slow, faithful path is the one that
 gates merges, while the fast path is for the local edit-run loop where a
 four-minute wait is the thing actually being paid for. What the fast path
@@ -46,7 +46,7 @@ from pynix._verbosity import VerbosityInput
 #: Set by CI to run the faithful path -- every command opens its own worker,
 #: store and evaluator, exactly as the real CLI does. Unset (the local default)
 #: shares them.
-FAITHFUL_SESSIONS_ENV_VAR = "NANOPYNIX_TEST_FAITHFUL_SESSIONS"
+FAITHFUL_SESSIONS_ENV_VAR = "PYNIX_TEST_FAITHFUL_SESSIONS"
 
 _PATCHED_NAMES = (
     "huggorm_eval_session",
