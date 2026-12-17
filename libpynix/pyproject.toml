@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "libpynix"
 version = "0.1.0"
 description = "The command-line layer of pynix, as a library any Nix CLI in Python can take"
-authors = [{ name = "nanopynix contributors" }]
+authors = [{ name = "pynix contributors" }]
 requires-python = ">=3.13"
 # PEP 639. The repository is Apache-2.0. The file is a copy of the one at the
 # root, because the source root of this project is this directory and a path
@@ -49,7 +49,7 @@ dependencies = ["argcomplete"]
 test = ["pytest", "test-support"]
 
 [project.urls]
-Homepage = "https://github.com/nixidae/nanopynix"
+Homepage = "https://github.com/nixidae/pynix"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/libpynix"]

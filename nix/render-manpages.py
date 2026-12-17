@@ -60,7 +60,7 @@ _ROOT_DESCRIPTION = "command-line tool for Nix"
 #: The footer of every page names the project and where it lives. The
 #: repository names no author in any pyproject.toml, so the AUTHOR section
 #: stays absent rather than invented.
-_PROJECT_URL = "https://github.com/nixidae/nanopynix"
+_PROJECT_URL = "https://github.com/nixidae/pynix"
 
 #: The title of the manual that the footer of every page names.
 _MANUAL_TITLE = "pynix Manual"
@@ -70,7 +70,7 @@ _MANUAL_TITLE = "pynix Manual"
 #: so it lives in pynix/man/ instead.
 _SEE_ALSO = """.BR nix (1)
 .PP
-.UR https://github.com/nixidae/nanopynix
+.UR https://github.com/nixidae/pynix
 pynix repository
 .UE
 """

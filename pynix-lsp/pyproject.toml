@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "pynix-lsp"
 version = "0.1.0"
 description = "The Nix language server of pynix, and the dialects it understands"
-authors = [{ name = "nanopynix contributors" }]
+authors = [{ name = "pynix contributors" }]
 requires-python = ">=3.13"
 # PEP 639. The repository is Apache-2.0. The file is a copy of the one at the
 # root, because the source root of this project is this directory and a path
@@ -43,7 +43,7 @@ pynix-lsp = "pynix_lsp.cli:main"
 test = ["pynix[test]", "pytest-lsp"]
 
 [project.urls]
-Homepage = "https://github.com/nixidae/nanopynix"
+Homepage = "https://github.com/nixidae/pynix"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pynix_lsp"]

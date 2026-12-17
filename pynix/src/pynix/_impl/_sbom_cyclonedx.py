@@ -508,7 +508,7 @@ def document(
         "version": tool_version,
         "description": "Nix CLI built on nanopynix",
         "licenses": [{"license": {"id": "Apache-2.0"}}],
-        "externalReferences": [{"type": "website", "url": "https://github.com/nixidae/nanopynix"}],
+        "externalReferences": [{"type": "website", "url": "https://github.com/nixidae/pynix"}],
     }
     result: dict[str, JsonValue] = {
         "bomFormat": "CycloneDX",
