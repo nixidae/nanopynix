@@ -2,7 +2,7 @@
 
 Each suite loads it from its own ``pytest.ini``::
 
-    addopts = -p nanopynix_testing.beartype_hook
+    addopts = -p pynix_testing.beartype_hook
 
 A ``-p`` plugin loads during command-line parsing, which is earlier than the
 first conftest, so no conftest has to order its own imports around the hook.

@@ -39,7 +39,7 @@ dependencies = ["argcomplete"]
 
 [project.optional-dependencies]
 # The suite drives argparse and argcomplete and starts no store, so `pytest`
-# and the shared plugin are the whole harness. `nanopynix-testing` is absent
+# and the shared plugin are the whole harness. `pynix-testing` is absent
 # for the same reason as in `test-support`: that project supplies the beartype
 # hook, and the hook imports `nanopynix`. A gate for a package that names no
 # Nix concept must not build one.

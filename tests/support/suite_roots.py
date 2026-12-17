@@ -48,7 +48,7 @@ SUITE_ROOTS = (
 # "where is this fixture defined" has to read them.
 HELPER_ROOTS = (
     REPO_ROOT / "test-support" / "src" / "test_support",
-    REPO_ROOT / "nanopynix-testing" / "src" / "nanopynix_testing",
+    REPO_ROOT / "pynix-testing" / "src" / "pynix_testing",
 )
 
 SCANNED_ROOTS = SUITE_ROOTS + HELPER_ROOTS

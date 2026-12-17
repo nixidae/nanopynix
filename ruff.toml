@@ -29,11 +29,11 @@ known-first-party = [
   # Named here because ruff does not find them by itself: with no `src`
   # setting it looks for a directory of the same name beside this file, and
   # these are at `test-support/src/test_support`,
-  # `nanopynix-testing/src/nanopynix_testing` and `pynix-lsp/src/pynix_lsp`.
+  # `pynix-testing/src/pynix_testing` and `pynix-lsp/src/pynix_lsp`.
   # Add a project the same way when its directory name and its module name
   # differ.
   "test_support",
-  "nanopynix_testing",
+  "pynix_testing",
   "pynix_lsp",
   # `pynix` as well, although a directory of that name is beside this file.
   # ruff found it by itself only for a file under `pynix/`; a module of
@@ -46,7 +46,7 @@ known-first-party = [
   # The support package of `pynix-lsp/tests/`, importable by bare name for
   # the reason that `support` above gives.
   "lsp_support",
-  # The startup shim of a spawned interpreter. `nanopynix-testing` puts its
+  # The startup shim of a spawned interpreter. `pynix-testing` puts its
   # directory on PYTHONPATH rather than making it a package, so ruff sorted it
   # with the third-party imports.
   "beartype_bootstrap",

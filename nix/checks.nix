@@ -57,7 +57,7 @@ let
       ../pynix-lsp
       ../completion-spike
       ../test-support
-      ../nanopynix-testing
+      ../pynix-testing
       ../tests
       ../tools
       ../docs
@@ -104,7 +104,7 @@ let
     # stub describes, such as the words of `words.py`.
     huggorm-generated = [ ];
     test-support = [ "test" ];
-    nanopynix-testing = [ ];
+    pynix-testing = [ ];
     # `completion-spike` itself is not a package of this set -- it is a nixpkgs
     # `buildPythonApplication`. Its two dependencies are named directly, so
     # that zuban can read its source and its tests. Without them a checker
@@ -163,7 +163,7 @@ let
     "pynix/completions"
     "pynix-lsp"
     "completion-spike"
-    "nanopynix-testing"
+    "pynix-testing"
     "test-support"
   ];
 

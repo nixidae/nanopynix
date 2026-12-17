@@ -42,7 +42,7 @@ test = [
   # The helpers that name no Nix concept, and the beartype hook every suite
   # loads first.
   "test-support",
-  "nanopynix-testing",
+  "pynix-testing",
   "pytest",
   "pytest-dependency",
   "pytest-cov",

@@ -5,7 +5,7 @@ directory is on `sys.path` (via the `PYTHONPATH` environment variable). A
 `pynix` command a test runs as a subprocess, or a `multiprocessing` child, is a
 freshly exec'd interpreter, so it inherits neither of the two things set up
 below. Getting this directory onto `PYTHONPATH` is handled by
-`nanopynix_testing.beartype_hook`, which is loaded before anything else (see
+`pynix_testing.beartype_hook`, which is loaded before anything else (see
 its docstring).
 
 Both entries are no-ops unless their environment variable is set, so importing

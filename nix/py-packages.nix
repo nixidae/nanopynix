@@ -35,7 +35,7 @@ let
   # the version says which one. A PEP 440 local segment (`+nix...`), because
   # a plain suffix would read as a newer release of the same package.
   #
-  # libpynix, test-support, nanopynix-testing and pytest-agent deliberately
+  # libpynix, test-support, pynix-testing and pytest-agent deliberately
   # don't get it: none of them reaches the bindings, so each
   # really is the same package whatever Nix is linked, and suffixing them
   # would rebuild them once per version for nothing.
@@ -87,7 +87,7 @@ let
       };
     };
 
-    nanopynix-testing = _pySelf: rendered: {
+    pynix-testing = _pySelf: rendered: {
       meta = rendered.meta // {
         license = lib.licenses.asl20;
         platforms = lib.platforms.unix;
@@ -122,7 +122,7 @@ let
     # change to a helper is live in the dev shell without a rebuild.
     test-support = { };
     # The beartype hook that every suite loads first.
-    nanopynix-testing = { };
+    pynix-testing = { };
     # Its own source, in `external`; not editable here, as its project
     # directory is a store path. Deliberately *not* in the test runner's
     # venv: it auto-activates on import and would start writing

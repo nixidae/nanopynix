@@ -19,7 +19,7 @@
 !/flake.nix
 !/libpynix/
 !/mypy.ini
-!/nanopynix-testing/
+!/pynix-testing/
 !/nix/
 !/pynix/
 !/pynix-lsp/

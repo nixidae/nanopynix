@@ -1,7 +1,7 @@
 """The one definition of the suites' beartype instrumentation.
 
 Two places install it, and neither can import the other:
-`nanopynix_testing.beartype_hook` (covering the pytest process) and the
+`pynix_testing.beartype_hook` (covering the pytest process) and the
 `sitecustomize.py` beside this file (covering freshly exec'd subprocesses).
 They must agree on the package list and the config -- an instrumented parent
 with an uninstrumented worker child is exactly the asymmetry this module

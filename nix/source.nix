@@ -65,7 +65,7 @@ let
     "completion-spike"
     "docs"
     "libpynix"
-    "nanopynix-testing"
+    "pynix-testing"
     "nix"
     "pynix"
     "pynix-lsp"

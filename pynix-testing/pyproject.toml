@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "nanopynix-testing"
+name = "pynix-testing"
 version = "0.1.0"
 description = "The beartype instrumentation of the pynix suites"
 authors = [{ name = "nanopynix contributors" }]
@@ -24,4 +24,4 @@ classifiers = [
 Homepage = "https://github.com/nixidae/nanopynix"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nanopynix_testing"]
+packages = ["src/pynix_testing"]

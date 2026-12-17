@@ -203,7 +203,7 @@ let
 
   # A single cachix/install-nix-action (multi-user) install suffices for every
   # job now: the test suite owns its own daemon and local store paths
-  # entirely (see nanopynix_testing.nix_environment), so the CI runner's own
+  # entirely (see pynix_testing.nix_environment), so the CI runner's own
   # Nix install mode no longer affects what gets exercised. The remaining
   # local/daemon axis lives in `--nix-test-backends`, not in how Nix itself
   # was installed.
@@ -434,7 +434,7 @@ let
         # **This job runs what macOS can run, and skips the rest.** macOS is
         # the less capable platform and this repository cannot change that,
         # so a test that fails there for a reason it does not own is a test
-        # that must not run there. A marker of `nanopynix_testing.nix_markers`
+        # that must not run there. A marker of `pynix_testing.nix_markers`
         # names each such capability, and the marker is what excludes the
         # test. Issue #210.
         #
@@ -594,7 +594,7 @@ let
   # and it runs in 16 seconds rather than 86. The whole suite forked: 2077
   # passed, 13 skipped, 3 GB peak, 12 minutes.
   #
-  # `nanopynix_testing.nix_runtime` holds the rule, and
+  # `pynix_testing.nix_runtime` holds the rule, and
   # `tests/meta/test_no_collector_rule.py` keeps it from going stale. Four
   # tests skip separately, through the `boehm_gc` capability that `build_info`
   # publishes: three measure the collector, and one abandons an evaluator in

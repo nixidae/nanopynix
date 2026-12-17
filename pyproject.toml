@@ -5,7 +5,7 @@ branch = true
 # multiprocessing` plus `parallel = true` gives each process its own data file
 # (merged later via `coverage combine`); `sigterm` flushes data on a graceful
 # stop. A freshly exec'd interpreter picks up COVERAGE_PROCESS_START only via
-# the `sitecustomize.py` of `nanopynix_testing`, whose directory that
+# the `sitecustomize.py` of `pynix_testing`, whose directory that
 # project's `beartype_hook` puts on PYTHONPATH.
 concurrency = ["multiprocessing", "thread"]
 parallel = true

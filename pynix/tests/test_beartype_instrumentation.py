@@ -1,7 +1,7 @@
 """The suite runs under beartype's import hook, with deferimport off.
 
 A suite that loses the hook still reports every test as passed, so these tests
-are the only place that notices. ``nanopynix_testing.beartype_hook`` gives the
+are the only place that notices. ``pynix_testing.beartype_hook`` gives the
 mechanism.
 """
 
